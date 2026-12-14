@@ -16,6 +16,8 @@ test('a full short round: a spotter, a ping, the spotter drops and rejoins', asy
   const spotter = await (await browser.newContext()).newPage();
   await spotter.goto(`/spotter.html?room=${code}`);
   await expect(runner.getByText('Spotter connected')).toBeVisible();
+  // The phone must say it is connected and who it is waiting for (playtest 4: "Waiting for the next round" read as a fault).
+  await expect(spotter.getByTestId('spotter-status')).toHaveText('Connected — waiting for the Runner to press Space');
   await runner.keyboard.press('Space');
   await expect(spotter.getByTestId('spotter-map')).toBeVisible();
   await runner.waitForFunction(() => (window as unknown as Debug).__spotter.flow().phase === 'playing');

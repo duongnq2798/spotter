@@ -89,6 +89,9 @@ function rejoinLater(): void {
   rejoinTimer = setTimeout(connect, REJOIN_MS);
 }
 
+/** Joined and waiting: says the phone is connected and who starts the round. */
+const LOBBY_TEXT = 'Connected — waiting for the Runner to press Space';
+
 function statusForPhase(): string {
   switch (phase) {
     case 'countdown':
@@ -98,7 +101,7 @@ function statusForPhase(): string {
     case 'results':
       return snap ? `Round over · score ${snap.score}` : 'Round over';
     default:
-      return 'Waiting for the next round';
+      return LOBBY_TEXT;
   }
 }
 
@@ -108,7 +111,7 @@ function onMessage(m: AnyMsg): void {
     case 'joined':
       phase = null;
       showMap(false);
-      setStatus('Waiting for the next round');
+      setStatus(LOBBY_TEXT);
       break;
     case 'error':
       if (m.reason === 'room-full') {

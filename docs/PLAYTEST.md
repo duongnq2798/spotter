@@ -53,4 +53,16 @@ Claude Code then drove two headless Chromium pages on the owner's laptop against
 
 Why that is slow: from this café Wi-Fi, opening a TCP connection to Cloudflare's nearest edge (Hong Kong, `colo=HKG`) took about 210 ms by itself (`curl` connect time, 3 tries). A tap travels phone → Cloudflare → big screen, so most of the 229 ms is that network's round trip; on the same laptop over loopback the game added a median of 14 ms (bot rounds above). It has not been measured from a better network yet.
 
-**Still to do (owner):** scan the QR with a real phone on mobile data and play a round; say whether pings felt instant.
+## 4. Phone on mobile data, hosted (2026-12-14, owner)
+
+**Setup:** the public URL open in Chrome on the owner's laptop (café Wi-Fi), the Spotter on the owner's phone with Wi-Fi off, on mobile data. No firewall rule or same-network setup needed.
+
+**What happened:**
+- Scanning the QR code on the big screen opened the Spotter page and joined the room (PWX6).
+- The phone then showed "Waiting for the next round" while the big screen showed "Spotter connected — press Space". The owner read the phone's text as a problem: it does not say the phone is connected or what it is waiting for. Fixed after this test (see below).
+- After Space on the laptop, the owner played the round. Their words: "chạy mượt, ping nhanh" (runs smoothly, pings are fast).
+
+**Not reported:** score, whether the phone screen stayed on, whether a second person played. The ping delay on the phone was not measured, only felt.
+
+**Changes from this test:**
+- Spotter page in the lobby now says "Connected — waiting for the Runner to press Space".
