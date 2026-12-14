@@ -19,3 +19,11 @@ test('screenToWorld inverts worldToScreen, and outside taps are null', () => {
   expect(back.y).toBeCloseTo(321);
   expect(screenToWorld(f, { x: 195, y: 5 })).toBeNull();
 });
+
+test('insets keep the arena clear of the top and bottom bars, and taps still map back', () => {
+  const f = fitArena(2000, 600, 0, { top: 50, bottom: 50 });
+  expect(900 * f.scale).toBeCloseTo(500);
+  expect(f.oy).toBeCloseTo(50);
+  const back = screenToWorld(f, worldToScreen(f, { x: 10, y: 890 }))!;
+  expect(back.y).toBeCloseTo(890);
+});

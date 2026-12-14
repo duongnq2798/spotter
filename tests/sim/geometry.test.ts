@@ -1,4 +1,4 @@
-import { angleDiff, hasLineOfSight, moveCircle } from '../../src/sim/geometry';
+import { angleDiff, hasLineOfSight, moveCircle, rayLength } from '../../src/sim/geometry';
 
 const wall = { x: 100, y: 0, w: 20, h: 200 };
 
@@ -20,4 +20,10 @@ test('line of sight is blocked by a wall and clear around it', () => {
 
 test('angleDiff wraps around', () => {
   expect(angleDiff(0.1, 2 * Math.PI - 0.1)).toBeCloseTo(0.2);
+});
+
+test('rayLength stops at the first wall and runs to the full range in open space', () => {
+  expect(rayLength({ x: 50, y: 100 }, 0, 220, [wall])).toBeCloseTo(50);
+  expect(rayLength({ x: 50, y: 100 }, Math.PI, 220, [wall])).toBeCloseTo(220);
+  expect(rayLength({ x: 50, y: 250 }, 0, 220, [wall])).toBeCloseTo(220);
 });

@@ -38,7 +38,7 @@ export function renderSpotter(
   drawArena(v, layout);
   if (snap) {
     for (const [x, y] of snap.c) drawCore(v, x, y, now);
-    for (const [x, y, fc] of snap.sn) drawCone(v, x, y, fc / 100);
+    for (const [x, y, fc] of snap.sn) drawCone(v, x, y, fc / 100, layout.walls);
     for (const [x, y, fc] of snap.sn) drawSentry(v, x, y, fc / 100);
     drawRunner(v, snap.r[0], snap.r[1], snap.f === 1);
     for (const [x, y, kind, age] of snap.p) drawPing(v, x, y, kind === 1 ? 'danger' : 'go', age / 10 + sinceSnap);

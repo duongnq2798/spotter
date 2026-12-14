@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "tsx scripts/dev.ts",
+    "dev": "node --import tsx scripts/dev.ts",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "e2e": "playwright test"

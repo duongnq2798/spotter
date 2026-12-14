@@ -27,7 +27,7 @@ export function renderRunner(canvas: HTMLCanvasElement, world: World | null, tim
 
   drawArena(v, layout);
   for (const c of world.cores) drawCore(v, c.x, c.y, time);
-  for (const sn of world.sentries) drawCone(v, sn.pos.x, sn.pos.y, sn.facing);
+  for (const sn of world.sentries) drawCone(v, sn.pos.x, sn.pos.y, sn.facing, layout.walls);
   for (const sn of world.sentries) drawSentry(v, sn.pos.x, sn.pos.y, sn.facing);
   drawRunner(v, world.runner.pos.x, world.runner.pos.y, world.runner.frozenFor > 0);
 

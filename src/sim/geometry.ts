@@ -101,3 +101,32 @@ export function angleDiff(a: number, b: number): number {
   const d = (((a - b) % twoPi) + twoPi) % twoPi;
   return d > Math.PI ? twoPi - d : d;
 }
+
+/** How far a ray from `origin` at `angle` travels before it enters a wall, capped at `max`. */
+export function rayLength(origin: Vec, angle: number, max: number, walls: readonly Rect[]): number {
+  const end = { x: origin.x + Math.cos(angle) * max, y: origin.y + Math.sin(angle) * max };
+  const dx = end.x - origin.x;
+  const dy = end.y - origin.y;
+  let best = 1;
+  for (const rect of walls) {
+    const p = [-dx, dx, -dy, dy];
+    const q = [origin.x - rect.x, rect.x + rect.w - origin.x, origin.y - rect.y, rect.y + rect.h - origin.y];
+    let t0 = 0;
+    let t1 = 1;
+    let hit = true;
+    for (let i = 0; i < 4 && hit; i++) {
+      if (p[i] === 0) {
+        if (q[i] < 0) hit = false;
+        continue;
+      }
+      const t = q[i] / p[i];
+      if (p[i] < 0) {
+        if (t > t1) hit = false;
+        else if (t > t0) t0 = t;
+      } else if (t < t0) hit = false;
+      else if (t < t1) t1 = t;
+    }
+    if (hit && t0 < best) best = t0;
+  }
+  return best * max;
+}

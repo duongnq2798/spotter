@@ -11,10 +11,17 @@ export interface Relay {
   close(): Promise<void>;
 }
 
+/**
+ * How often the relay pings every socket. A socket that has not answered the previous ping is terminated, so a
+ * phone that locked or lost Wi-Fi without closing its connection is noticed within two intervals and its slot frees.
+ */
+export const HEARTBEAT_MS = 5000;
+
 /** Starts the WebSocket relay. Port 0 picks a free port; the chosen port is returned. */
-export function startRelay(opts: { port: number }): Promise<Relay> {
+export function startRelay(opts: { port: number; heartbeatMs?: number }): Promise<Relay> {
   const registry = new RoomRegistry();
   const sockets = new Map<ConnId, WebSocket>();
+  const alive = new WeakMap<WebSocket, boolean>();
   let nextId = 0;
   // Allow some slack over the message limit so an oversized message gets an error reply instead of a dropped socket.
   const wss = new WebSocketServer({ port: opts.port, maxPayload: MAX_MESSAGE_BYTES * 4 });
@@ -26,6 +33,8 @@ export function startRelay(opts: { port: number }): Promise<Relay> {
   wss.on('connection', ws => {
     const id = String(nextId++);
     sockets.set(id, ws);
+    alive.set(ws, true);
+    ws.on('pong', () => alive.set(ws, true));
     ws.on('message', (data, isBinary) => {
       const raw = isBinary ? '' : data.toString();
       const msg = parseMessage(raw);
@@ -43,6 +52,17 @@ export function startRelay(opts: { port: number }): Promise<Relay> {
     ws.on('error', () => ws.terminate());
   });
 
+  const heartbeat = setInterval(() => {
+    for (const ws of sockets.values()) {
+      if (!alive.get(ws)) {
+        ws.terminate();
+        continue;
+      }
+      alive.set(ws, false);
+      ws.ping();
+    }
+  }, opts.heartbeatMs ?? HEARTBEAT_MS);
+
   return new Promise((resolve, reject) => {
     wss.once('error', reject);
     wss.once('listening', () => {
@@ -51,6 +71,7 @@ export function startRelay(opts: { port: number }): Promise<Relay> {
       resolve({
         port,
         close: () => new Promise<void>(res => {
+          clearInterval(heartbeat);
           for (const ws of sockets.values()) ws.terminate();
           wss.close(() => res());
         }),

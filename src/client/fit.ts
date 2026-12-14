@@ -8,10 +8,20 @@ export interface Fit {
   oy: number;
 }
 
-/** Fits the whole ARENA_W × ARENA_H arena inside a screen box with `padding` on every side, centred. */
-export function fitArena(screenW: number, screenH: number, padding: number): Fit {
-  const scale = Math.max(0.001, Math.min((screenW - 2 * padding) / ARENA_W, (screenH - 2 * padding) / ARENA_H));
-  return { scale, ox: (screenW - ARENA_W * scale) / 2, oy: (screenH - ARENA_H * scale) / 2 };
+/** Screen space kept free above and below the arena, for bars drawn over the canvas. */
+export interface Insets {
+  top: number;
+  bottom: number;
+}
+
+/**
+ * Fits the whole ARENA_W × ARENA_H arena inside a screen box with `padding` on every side, centred in the space
+ * left between the top and bottom insets.
+ */
+export function fitArena(screenW: number, screenH: number, padding: number, insets: Insets = { top: 0, bottom: 0 }): Fit {
+  const h = screenH - insets.top - insets.bottom;
+  const scale = Math.max(0.001, Math.min((screenW - 2 * padding) / ARENA_W, (h - 2 * padding) / ARENA_H));
+  return { scale, ox: (screenW - ARENA_W * scale) / 2, oy: insets.top + (h - ARENA_H * scale) / 2 };
 }
 
 export function worldToScreen(f: Fit, p: Vec): Vec {

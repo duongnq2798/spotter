@@ -8,6 +8,7 @@ import {
   SENTRY_CONE,
   SENTRY_RANGE,
 } from '../sim/constants';
+import { rayLength, type Rect } from '../sim/geometry';
 import type { PingKind } from '../sim/world';
 
 /**
@@ -69,13 +70,21 @@ export function drawArena(v: View, layout: ArenaLayout): void {
   }
 }
 
-/** The sentry's vision cone (range and angle only; walls are not cut out). */
-export function drawCone(v: View, x: number, y: number, facing: number): void {
+/** Rays per cone: enough that the cut-off edge along a wall looks straight at booth-screen sizes. */
+const CONE_RAYS = 32;
+
+/** The sentry's vision cone, cut off where walls block sight, matching what the simulation counts as seen. */
+export function drawCone(v: View, x: number, y: number, facing: number, walls: readonly Rect[]): void {
   const { ctx } = v;
+  const origin = { x, y };
   ctx.fillStyle = PALETTE.cone;
   ctx.beginPath();
   ctx.moveTo(x, y);
-  ctx.arc(x, y, SENTRY_RANGE, facing - SENTRY_CONE / 2, facing + SENTRY_CONE / 2);
+  for (let i = 0; i <= CONE_RAYS; i++) {
+    const a = facing - SENTRY_CONE / 2 + (SENTRY_CONE * i) / CONE_RAYS;
+    const len = rayLength(origin, a, SENTRY_RANGE, walls);
+    ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+  }
   ctx.closePath();
   ctx.fill();
 }

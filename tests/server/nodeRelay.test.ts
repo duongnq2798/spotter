@@ -109,3 +109,25 @@ test('one bad room does not affect another room', async () => {
   expect(await b.s.next()).toBe(ROUND);
   await expect(a.s.next()).rejects.toThrow();
 });
+
+test('a spotter that stops answering is dropped by the heartbeat and its slot frees up', async () => {
+  const fast = await startRelay({ port: 0, heartbeatMs: 50 });
+  try {
+    const h = await client(fast.port);
+    h.send(join('QRST', 'host'));
+    await h.next();
+    const s = await client(fast.port);
+    s.send(join('QRST', 'spotter'));
+    await s.next(); await h.next(); await s.next();
+    // A phone that locks or loses Wi-Fi stops reading without closing: pause its socket so no pong goes back.
+    (s.ws as unknown as { _socket: { pause(): void } })._socket.pause();
+    expect(json(await h.next())).toEqual({ type: 'peer', role: 'spotter', connected: false });
+    const s2 = await client(fast.port);
+    s2.send(join('QRST', 'spotter'));
+    expect(json(await s2.next())).toEqual({ type: 'joined', role: 'spotter' });
+    // The host answers pings, so it stays.
+    expect(json(await h.next())).toEqual({ type: 'peer', role: 'spotter', connected: true });
+  } finally {
+    await fast.close();
+  }
+});

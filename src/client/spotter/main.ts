@@ -4,7 +4,8 @@ import type { Snapshot } from '../../net/snapshot';
 import { LIVES } from '../../sim/constants';
 import { buildRound, type RoundSetup } from '../../sim/round';
 import { fitCanvas } from '../draw';
-import { fitArena, screenToWorld, type Fit } from '../fit';
+import { fitArena, screenToWorld, type Fit, type Insets } from '../fit';
+import { shouldReconnect } from '../liveness';
 import { connectRelay, relayUrl, type RelayConnection } from '../net';
 import { LOCAL_RING_SECONDS, renderSpotter, type LocalRing } from './render';
 
@@ -29,6 +30,8 @@ let setup: RoundSetup | null = null;
 let phase: Phase | null = null;
 let snap: Snapshot | null = null;
 let snapAt = 0;
+/** When the last message from the relay arrived (seconds, performance clock); used to spot a dead link mid-round. */
+let lastMessageAt = 0;
 let fit: Fit = fitArena(1, 1, PADDING);
 const rings: LocalRing[] = [];
 
@@ -49,6 +52,7 @@ function connect(): void {
   clearTimeout(rejoinTimer);
   conn?.close();
   setStatus('Connecting…');
+  lastMessageAt = performance.now() / 1000;
   conn = connectRelay(url, { type: 'join', room, role: 'spotter' }, onMessage);
 }
 
@@ -73,6 +77,7 @@ function statusForPhase(): string {
 }
 
 function onMessage(m: AnyMsg): void {
+  lastMessageAt = performance.now() / 1000;
   switch (m.type) {
     case 'joined':
       phase = null;
@@ -81,10 +86,11 @@ function onMessage(m: AnyMsg): void {
       break;
     case 'error':
       if (m.reason === 'room-full') {
-        conn?.close();
-        conn = null;
+        // Usually another phone is playing; sometimes it is this phone's own old connection that the relay has not
+        // dropped yet (it does within about 10 s). Either way, keep asking quietly.
         showMap(false);
-        setStatus('Room full');
+        setStatus('Room full: another phone is the Spotter. Trying again…');
+        rejoinLater();
       } else if (m.reason === 'no-host') {
         showMap(false);
         setStatus('No game with this code');
@@ -125,12 +131,23 @@ function updateInfo(): void {
   setText(infoEl, `${time}   ${hearts}   ◆ ${snap.score}`);
 }
 
+/** Joins again when a round is on but the link has gone quiet (phone woke from sleep, Wi-Fi changed). */
+function checkLink(): void {
+  if (conn && shouldReconnect(phase, lastMessageAt, performance.now() / 1000)) connect();
+}
+
+/** Keeps the arena clear of the time bar at the top and the status bar at the bottom, so nothing is hidden. */
+function insets(): Insets {
+  return { top: infoEl.hidden ? 0 : infoEl.offsetHeight, bottom: statusEl.offsetHeight };
+}
+
 function frame(): void {
   const now = performance.now() / 1000;
+  checkLink();
   while (rings.length > 0 && now - rings[0].at > LOCAL_RING_SECONDS) rings.shift();
   if (!canvas.hidden && setup) {
     const { w, h, dpr } = fitCanvas(canvas);
-    fit = fitArena(w, h, PADDING);
+    fit = fitArena(w, h, PADDING, insets());
     renderSpotter(ctx, dpr, fit, setup.layout, snap, snap ? now - snapAt : 0, rings, now);
     updateInfo();
   }
@@ -141,7 +158,7 @@ canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (phase !== 'playing' || !conn) return;
   const box = canvas.getBoundingClientRect();
-  const p = screenToWorld(fitArena(box.width, box.height, PADDING), { x: e.clientX - box.left, y: e.clientY - box.top });
+  const p = screenToWorld(fitArena(box.width, box.height, PADDING, insets()), { x: e.clientX - box.left, y: e.clientY - box.top });
   if (!p) return;
   conn.send({ type: 'tap', x: Math.round(p.x), y: Math.round(p.y) });
   rings.push({ x: p.x, y: p.y, at: performance.now() / 1000 });
@@ -153,6 +170,10 @@ function start(code: string): void {
   history.replaceState(null, '', `${location.pathname}?room=${code}`);
   connect();
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkLink();
+});
 
 form.addEventListener('submit', e => {
   e.preventDefault();

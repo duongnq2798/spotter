@@ -1,34 +1,49 @@
-import { spawn, type ChildProcess } from 'node:child_process';
 import { networkInterfaces } from 'node:os';
+import { createServer } from 'vite';
+import { startRelay } from '../server/nodeRelay';
 import { pickLanAddress } from './lan';
 
+/**
+ * Runs the relay and the Vite dev server in this one process, so stopping it (Ctrl+C, the IDE's Stop button, or a
+ * hard kill) always frees both ports. Separate child processes survived a hard kill on Windows and kept the ports.
+ */
 const VITE_PORT = 5173;
 const RELAY_PORT = 8787;
 const host = process.env.SPOTTER_HOST || pickLanAddress(networkInterfaces());
-const publicOrigin = host ? `http://${host}:${VITE_PORT}` : '';
+// Vite exposes VITE_* variables from the environment to the page: the Runner uses this for the Spotter link.
+process.env.VITE_PUBLIC_ORIGIN = host ? `http://${host}:${VITE_PORT}` : '';
 
-const children: ChildProcess[] = [];
-const stopAll = (code = 0) => {
-  for (const c of children) if (!c.killed) c.kill();
-  process.exit(code);
-};
-const run = (args: string[], env: NodeJS.ProcessEnv = {}) => {
-  // One command string with shell: true, so npx resolves on Windows without Node's args-with-shell warning.
-  const child = spawn(`npx ${args.join(' ')}`, { stdio: 'inherit', shell: true, env: { ...process.env, ...env } });
-  child.on('exit', code => {
-    if (code !== 0 && code !== null) stopAll(code);
-  });
-  children.push(child);
-};
-process.on('SIGINT', () => stopAll());
-process.on('SIGTERM', () => stopAll());
+try {
+  await startRelay({ port: RELAY_PORT });
+} catch (e) {
+  const busy = (e as NodeJS.ErrnoException).code === 'EADDRINUSE';
+  console.error(busy ? `Port ${RELAY_PORT} is already in use: is another Spotter still running?` : e);
+  process.exit(1);
+}
 
-run(['tsx', 'server/main.ts'], { PORT: String(RELAY_PORT) });
-run(['vite', '--port', String(VITE_PORT), '--strictPort'], { VITE_PUBLIC_ORIGIN: publicOrigin });
+const vite = await createServer({ server: { port: VITE_PORT, strictPort: true, host: true } });
+try {
+  await vite.listen();
+} catch (e) {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+}
+
+// Stopping `npm run dev` (or an IDE run configuration) can kill npm without passing the stop on to this process,
+// which would keep both ports busy. Exit as soon as the process that started us is gone.
+const parent = process.ppid;
+setInterval(() => {
+  try {
+    process.kill(parent, 0);
+  } catch {
+    process.exit(0);
+  }
+}, 1000).unref();
 
 console.log('\nSpotter is running.');
 console.log(`  Big screen (Runner): http://localhost:${VITE_PORT}/`);
 console.log(host
-  ? `  Phones on the same Wi-Fi open the Spotter link shown on the big screen (it starts with ${publicOrigin}).`
+  ? `  Phones on the same Wi-Fi open the Spotter link shown on the big screen (it starts with ${process.env.VITE_PUBLIC_ORIGIN}).`
   : "  No LAN address found: phones cannot join. Set SPOTTER_HOST to this computer's address.");
+console.log(`  Relay: ws://localhost:${RELAY_PORT}`);
 console.log('  Stop with Ctrl+C.\n');
