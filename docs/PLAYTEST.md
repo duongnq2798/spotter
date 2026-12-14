@@ -85,3 +85,7 @@ Plan 3 added a bot Spotter (solo mode) and a bot Runner (attract demo). The test
 The test fails if the mean with the Spotter drops below twice the mean without, or less than 4 cores above it, so a change that lets the Runner do well without listening is caught (the design's Anti-goal 2). These are bots, not people: they say nothing about whether the game is fun or how a person following the pings would score.
 
 Not done yet: a person playing a solo round with the voice on (Plan 3 Task 10).
+
+## 7. Deploy of Plan 3 (2026-12-15, Claude Code, automated)
+
+With the owner's approval, the build at commit `fcbf919` (solo mode, spoken callouts, replay, attract mode, one-computer mode) was deployed to the same URL (version `5022b625`). Checked only that the live site serves this build: the lobby page has the solo and one-computer lines and the demo tag, and the three live scripts are byte-for-byte the same as the local build. No round was played on the live site after this deploy, by a person or a bot.
