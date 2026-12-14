@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env*
+.superpowers/
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
