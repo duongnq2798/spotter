@@ -20,6 +20,7 @@ import { createSpotterBot, spotterBotStep, type Callout, type SpotterBot } from 
 import { createWorld, stepWorld, type World } from '../../sim/world';
 import { ATTRACT_AFTER_SECONDS, attractEvent, initialAttract, type AttractState } from '../attract';
 import { flowEvent, initialFlow, COUNTDOWN_SECONDS, type FlowEvent, type FlowState } from '../flow';
+import { firstPad, padPresses, readPad, type PadSnapshot } from '../gamepad';
 import { readKeyboard } from '../input';
 import { spotterLink } from '../link';
 import { createFixedStep } from '../loop';
@@ -131,6 +132,8 @@ let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let conn: RelayConnection | null = null;
 let relayStatus: RelayStatus = 'connecting';
 const keys = new Set<string>();
+/** The first connected gamepad as read on the last tick, for spotting new presses. */
+let pad: PadSnapshot | null = null;
 const fixed = createFixedStep(TICK, 0.25);
 const url = relayUrl(location, import.meta.env.VITE_RELAY_URL as string | undefined);
 /** Wait between asks for this tab's own code while the relay still holds the old connection. */
@@ -395,7 +398,32 @@ function tickDemo(): void {
   }
 }
 
+/** The browser's gamepads; a browser without the API, or one that refuses it, has none. */
+function gamepads(): readonly (Gamepad | null)[] {
+  try {
+    return navigator.getGamepads?.() ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Reads the first pad once per tick. Each new press goes through pressKey, so a pad does what the keys do (and ends
+ * the demo and unlocks sound). An arrow press from the pad is only a press: it must not stay in `keys` as if held.
+ */
+function pollPad(): void {
+  const now = firstPad(gamepads());
+  const presses = padPresses(pad, now);
+  pad = now;
+  for (const code of presses) {
+    const wasHeld = keys.has(code);
+    pressKey(code, false);
+    if (!wasHeld) keys.delete(code);
+  }
+}
+
 function tick(): void {
+  pollPad();
   applyFlow({ type: 'tick', dt: TICK });
   tickDemo();
   if (calloutFor > 0) calloutFor -= TICK;
@@ -406,7 +434,9 @@ function tick(): void {
         else onCallout(a.word);
       }
     }
-    const input = readKeyboard(keys);
+    // The keyboard wins when it gives a direction, so a pad can never be the only way to stop the Runner.
+    const typed = readKeyboard(keys);
+    const input = typed.x !== 0 || typed.y !== 0 ? typed : readPad(pad);
     for (const ev of stepWorld(world, input, TICK)) {
       if (ev.type === 'core') sfx.play('core');
       else if (ev.type === 'spotted') sfx.play('spotted');
@@ -530,8 +560,19 @@ function pressKey(code: string, repeat: boolean): boolean {
   return false;
 }
 
+/**
+ * B and M follow the letter printed on the key, on any layout (an AZERTY M sits where QWERTY has ;). The key in
+ * the B or M position that types another letter is not B or M. Every other key goes by its position (e.code).
+ */
+function keyFor(e: KeyboardEvent): string {
+  const letter = (e.key ?? '').toLowerCase();
+  if (letter === 'b') return 'KeyB';
+  if (letter === 'm') return 'KeyM';
+  return e.code === 'KeyB' || e.code === 'KeyM' ? '' : e.code;
+}
+
 window.addEventListener('keydown', e => {
-  if (pressKey(e.code, e.repeat)) e.preventDefault();
+  if (pressKey(keyFor(e), e.repeat)) e.preventDefault();
 });
 window.addEventListener('keyup', e => keys.delete(e.code));
 
