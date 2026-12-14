@@ -3,6 +3,8 @@ dist/
 test-results/
 playwright-report/
 .env*
+# The hosted build setting is not a secret: it only names the relay path on the same host.
+!.env.hosted
 .superpowers/
 .idea/workspace.xml
 .idea/usage.statistics.xml

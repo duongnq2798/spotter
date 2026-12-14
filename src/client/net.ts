@@ -5,37 +5,99 @@ export interface RelayConnection {
   close(): void;
 }
 
-/** Relay address: VITE_RELAY_URL if set at build time, else port 8787 on the host that served the page. */
-export function relayUrl(loc: Location): string {
-  const fromEnv = import.meta.env.VITE_RELAY_URL as string | undefined;
-  return fromEnv || `ws://${loc.hostname}:8787`;
+/** 'unreachable' after UNREACHABLE_AFTER failed attempts in a row; 'open' again once the relay answers. */
+export type RelayStatus = 'connecting' | 'open' | 'unreachable';
+
+/** The part of `location` that decides the relay address. */
+export interface PageLocation {
+  protocol: string;
+  host: string;
+  hostname: string;
 }
 
+/**
+ * Relay address from the build setting `fromEnv` (VITE_RELAY_URL):
+ * - a path such as `/ws`: the page's own host, `wss:` for an https page and `ws:` otherwise (hosted build);
+ * - a full `ws://` or `wss://` URL: used as is;
+ * - nothing: port 8787 on the host that served the page (LAN play with `npm run dev`).
+ */
+export function relayUrl(loc: PageLocation, fromEnv?: string): string {
+  if (fromEnv?.startsWith('/')) return `${loc.protocol === 'https:' ? 'wss:' : 'ws:'}//${loc.host}${fromEnv}`;
+  if (fromEnv?.startsWith('ws://') || fromEnv?.startsWith('wss://')) return fromEnv;
+  return `ws://${loc.hostname}:8787`;
+}
+
+/** Shown on both pages while the relay cannot be reached. */
+export const UNREACHABLE_TEXT = "Can't reach the game server — retrying…";
+
 const RETRY_MS = 1000;
+export const UNREACHABLE_AFTER = 3;
+export const KEEPALIVE_MS = 4000;
+/** An attempt the relay has not answered by then (a socket stuck connecting) is given up and counts as failed. */
+const ANSWER_TIMEOUT_MS = 5000;
 
 /**
- * Opens a WebSocket to the relay and sends `join` on every (re)connect. After a drop it retries every second.
- * Only messages that pass `parseMessage` reach `on`. Sends while disconnected are dropped.
+ * Opens a WebSocket to `<url>?room=<code>` and sends `join` on every (re)connect. After a drop it retries every
+ * second. Only messages that pass `parseMessage` reach `on`; the keepalive reply `pong` never does. While open it
+ * sends the text `ping` every KEEPALIVE_MS so a dead link is noticed by the relay. An attempt counts as a success
+ * once the relay answers with any message (it always answers `join`); a socket that closes or stays silent before
+ * that counts as a failure. Sends while disconnected are dropped.
  */
-export function connectRelay(url: string, join: JoinMsg, on: (m: AnyMsg) => void): RelayConnection {
+export function connectRelay(
+  url: string,
+  join: JoinMsg,
+  on: (m: AnyMsg) => void,
+  onStatus?: (s: RelayStatus) => void,
+): RelayConnection {
+  const target = `${url}${url.includes('?') ? '&' : '?'}room=${encodeURIComponent(join.room)}`;
   let ws: WebSocket | null = null;
   let closed = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let keepalive: ReturnType<typeof setInterval> | undefined;
+  let failures = 0;
+  let status: RelayStatus | null = null;
+
+  const report = (s: RelayStatus) => {
+    if (closed || s === status) return;
+    status = s;
+    onStatus?.(s);
+  };
 
   const open = () => {
     if (closed) return;
-    const sock = new WebSocket(url);
+    if (status !== 'unreachable') report('connecting');
+    const sock = new WebSocket(target);
     ws = sock;
-    sock.onopen = () => sock.send(JSON.stringify(join));
+    let answered = false;
+    const giveUp = setTimeout(() => sock.close(), ANSWER_TIMEOUT_MS);
+    sock.onopen = () => {
+      if (ws !== sock) return;
+      sock.send(JSON.stringify(join));
+      keepalive = setInterval(() => {
+        if (sock.readyState === WebSocket.OPEN) sock.send('ping');
+      }, KEEPALIVE_MS);
+    };
     sock.onmessage = e => {
       if (ws !== sock || typeof e.data !== 'string') return;
+      if (!answered) {
+        answered = true;
+        clearTimeout(giveUp);
+        failures = 0;
+        report('open');
+      }
+      if (e.data === 'pong') return;
       const m = parseMessage(e.data);
       if (m) on(m);
     };
     sock.onclose = () => {
+      clearTimeout(giveUp);
       if (ws !== sock) return;
+      clearInterval(keepalive);
       ws = null;
-      if (!closed) timer = setTimeout(open, RETRY_MS);
+      if (closed) return;
+      if (!answered && ++failures >= UNREACHABLE_AFTER) report('unreachable');
+      else if (status !== 'unreachable') report('connecting');
+      retry = setTimeout(open, RETRY_MS);
     };
   };
   open();
@@ -46,7 +108,8 @@ export function connectRelay(url: string, join: JoinMsg, on: (m: AnyMsg) => void
     },
     close() {
       closed = true;
-      clearTimeout(timer);
+      clearTimeout(retry);
+      clearInterval(keepalive);
       const sock = ws;
       ws = null;
       sock?.close();

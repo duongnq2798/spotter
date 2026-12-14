@@ -6,7 +6,7 @@ import { buildRound, type RoundSetup } from '../../sim/round';
 import { fitCanvas } from '../draw';
 import { fitArena, screenToWorld, type Fit, type Insets } from '../fit';
 import { shouldReconnect } from '../liveness';
-import { connectRelay, relayUrl, type RelayConnection } from '../net';
+import { connectRelay, relayUrl, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
 import { LOCAL_RING_SECONDS, renderSpotter, type LocalRing } from './render';
 
 const PADDING = 8;
@@ -21,10 +21,11 @@ const form = $<HTMLFormElement>('join');
 const input = $<HTMLInputElement>('room-input');
 const formHint = $('join-hint');
 const ctx = canvas.getContext('2d')!;
-const url = relayUrl(location);
+const url = relayUrl(location, import.meta.env.VITE_RELAY_URL as string | undefined);
 
 let room = '';
 let conn: RelayConnection | null = null;
+let relayStatus: RelayStatus = 'connecting';
 let rejoinTimer: ReturnType<typeof setTimeout> | undefined;
 let setup: RoundSetup | null = null;
 let phase: Phase | null = null;
@@ -53,7 +54,15 @@ function connect(): void {
   conn?.close();
   setStatus('Connecting…');
   lastMessageAt = performance.now() / 1000;
-  conn = connectRelay(url, { type: 'join', room, role: 'spotter' }, onMessage);
+  relayStatus = 'connecting';
+  conn = connectRelay(url, { type: 'join', room, role: 'spotter' }, onMessage, onRelayStatus);
+}
+
+function onRelayStatus(s: RelayStatus): void {
+  relayStatus = s;
+  if (s === 'unreachable') setStatus(UNREACHABLE_TEXT);
+  else if (s === 'connecting') setStatus('Connecting…');
+  // 'open': the relay's answer to join (joined, or an error) sets the status line next.
 }
 
 function rejoinLater(): void {
@@ -131,9 +140,12 @@ function updateInfo(): void {
   setText(infoEl, `${time}   ${hearts}   ◆ ${snap.score}`);
 }
 
-/** Joins again when a round is on but the link has gone quiet (phone woke from sleep, Wi-Fi changed). */
+/**
+ * Joins again when a round is on but an open link has gone quiet (phone woke from sleep, Wi-Fi changed). While
+ * the link is not open, connectRelay is already retrying, and starting over would reset its failure count.
+ */
 function checkLink(): void {
-  if (conn && shouldReconnect(phase, lastMessageAt, performance.now() / 1000)) connect();
+  if (conn && relayStatus === 'open' && shouldReconnect(phase, lastMessageAt, performance.now() / 1000)) connect();
 }
 
 /** Keeps the arena clear of the time bar at the top and the status bar at the bottom, so nothing is hidden. */

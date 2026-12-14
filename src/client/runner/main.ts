@@ -10,7 +10,7 @@ import { flowEvent, initialFlow, COUNTDOWN_SECONDS, type FlowEvent, type FlowSta
 import { readKeyboard } from '../input';
 import { spotterLink } from '../link';
 import { createFixedStep } from '../loop';
-import { connectRelay, relayUrl, type RelayConnection } from '../net';
+import { connectRelay, relayUrl, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
 import { renderRunner } from './render';
 
 const params = new URLSearchParams(location.search);
@@ -43,9 +43,11 @@ let tickCount = 0;
 let roomCode = '';
 let codeAttempt = 0;
 let conn: RelayConnection | null = null;
+let relayStatus: RelayStatus = 'connecting';
 const keys = new Set<string>();
 const fixed = createFixedStep(TICK, 0.25);
-const url = relayUrl(location);
+const url = relayUrl(location, import.meta.env.VITE_RELAY_URL as string | undefined);
+const SPOTTER_LOST_TEXT = 'Spotter disconnected — open the link again';
 
 function intParam(name: string): number | null {
   const v = Number(params.get(name));
@@ -65,7 +67,10 @@ function joinRoom(): void {
   ui.code.textContent = roomCode;
   ui.link.textContent = link;
   ui.cornerCode.textContent = `Room ${roomCode}`;
-  conn = connectRelay(url, { type: 'join', room: roomCode, role: 'host' }, onMessage);
+  conn = connectRelay(url, { type: 'join', room: roomCode, role: 'host' }, onMessage, s => {
+    relayStatus = s;
+    updateOverlay();
+  });
 }
 
 function onMessage(m: AnyMsg): void {
@@ -146,9 +151,15 @@ function updateOverlay(): void {
   ui.hud.hidden = p !== 'countdown' && p !== 'playing';
   ui.cornerCode.hidden = p === 'lobby';
   ui.results.hidden = p !== 'results';
-  ui.banner.hidden = !flow.spotterLost;
-  setText(ui.lobbyStatus, flow.spotterConnected ? 'Spotter connected — press Space' : 'Waiting for the Spotter…');
-  ui.lobbyStatus.classList.toggle('ready', flow.spotterConnected);
+  const unreachable = relayStatus === 'unreachable';
+  ui.banner.hidden = !(flow.spotterLost || (unreachable && p !== 'lobby'));
+  setText(ui.banner, unreachable ? UNREACHABLE_TEXT : SPOTTER_LOST_TEXT);
+  setText(
+    ui.lobbyStatus,
+    unreachable ? UNREACHABLE_TEXT : flow.spotterConnected ? 'Spotter connected — press Space' : 'Waiting for the Spotter…',
+  );
+  ui.lobbyStatus.classList.toggle('ready', flow.spotterConnected && !unreachable);
+  ui.lobbyStatus.classList.toggle('warn', unreachable);
   if (p === 'countdown') setText(ui.countdown, String(Math.max(1, Math.ceil(COUNTDOWN_SECONDS - flow.phaseTime))));
   if (world) {
     const t = Math.max(0, Math.ceil(world.timeLeft));
