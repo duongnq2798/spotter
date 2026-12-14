@@ -95,3 +95,7 @@ With the owner's approval, the build at commit `fcbf919` (solo mode, spoken call
 After the deploy in section 7, the owner played on the live site and reported, in Vietnamese: "Đã chơi thử xong, chạy ổn" ("Finished trying it, it runs fine").
 
 The owner was asked to try a solo round with the voice, the replay, attract mode with a phone scanning the QR code, and two players on one computer. The report does not say which of these were tried, so none of them is recorded here as checked one by one. No score, no voice quality note and no device details were reported.
+
+## 9. Deploy of Plan 4 (2026-12-15, Claude Code, automated)
+
+With the owner's approval, the build at commit `63e33a2` (leaderboard and initials, theme file and captions, sound effects, gamepad) was deployed to the same URL (version `984bff0c`). Checked only that the live site serves this build: the first fetch right after the deploy still returned the old page for a moment; fetched again, the lobby page, the phone page and the three live scripts are byte-for-byte the same as the local build. No round was played on the live site after this deploy, by a person or a bot. Sound, the gamepad and the lobby on a real big screen have not been checked by a person.
