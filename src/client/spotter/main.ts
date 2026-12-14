@@ -1,0 +1,172 @@
+import type { AnyMsg, Phase } from '../../net/protocol';
+import { isRoomCode } from '../../net/roomCode';
+import type { Snapshot } from '../../net/snapshot';
+import { LIVES } from '../../sim/constants';
+import { buildRound, type RoundSetup } from '../../sim/round';
+import { fitCanvas } from '../draw';
+import { fitArena, screenToWorld, type Fit } from '../fit';
+import { connectRelay, relayUrl, type RelayConnection } from '../net';
+import { LOCAL_RING_SECONDS, renderSpotter, type LocalRing } from './render';
+
+const PADDING = 8;
+/** How long to wait before asking the relay again after "no game" or a lost game screen. */
+const REJOIN_MS = 2000;
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const canvas = $<HTMLCanvasElement>('map');
+const statusEl = $('status');
+const infoEl = $('info');
+const form = $<HTMLFormElement>('join');
+const input = $<HTMLInputElement>('room-input');
+const formHint = $('join-hint');
+const ctx = canvas.getContext('2d')!;
+const url = relayUrl(location);
+
+let room = '';
+let conn: RelayConnection | null = null;
+let rejoinTimer: ReturnType<typeof setTimeout> | undefined;
+let setup: RoundSetup | null = null;
+let phase: Phase | null = null;
+let snap: Snapshot | null = null;
+let snapAt = 0;
+let fit: Fit = fitArena(1, 1, PADDING);
+const rings: LocalRing[] = [];
+
+function setText(el: HTMLElement, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+function setStatus(text: string): void {
+  setText(statusEl, text);
+}
+
+function showMap(show: boolean): void {
+  canvas.hidden = !show;
+  infoEl.hidden = !show;
+}
+
+function connect(): void {
+  clearTimeout(rejoinTimer);
+  conn?.close();
+  setStatus('Connecting…');
+  conn = connectRelay(url, { type: 'join', room, role: 'spotter' }, onMessage);
+}
+
+function rejoinLater(): void {
+  conn?.close();
+  conn = null;
+  clearTimeout(rejoinTimer);
+  rejoinTimer = setTimeout(connect, REJOIN_MS);
+}
+
+function statusForPhase(): string {
+  switch (phase) {
+    case 'countdown':
+      return 'Get ready: the round is starting';
+    case 'playing':
+      return 'Tap a sentry = danger · tap the floor = go';
+    case 'results':
+      return snap ? `Round over · score ${snap.score}` : 'Round over';
+    default:
+      return 'Waiting for the next round';
+  }
+}
+
+function onMessage(m: AnyMsg): void {
+  switch (m.type) {
+    case 'joined':
+      phase = null;
+      showMap(false);
+      setStatus('Waiting for the next round');
+      break;
+    case 'error':
+      if (m.reason === 'room-full') {
+        conn?.close();
+        conn = null;
+        showMap(false);
+        setStatus('Room full');
+      } else if (m.reason === 'no-host') {
+        showMap(false);
+        setStatus('No game with this code');
+        rejoinLater();
+      }
+      break;
+    case 'peer':
+      if (m.role === 'host' && !m.connected) {
+        phase = null;
+        snap = null;
+        showMap(false);
+        setStatus('Game screen disconnected');
+        rejoinLater();
+      }
+      break;
+    case 'round':
+      if (!setup || setup.seed !== m.seed) setup = buildRound(m.seed);
+      phase = m.phase;
+      if (phase === 'lobby' || phase === 'countdown') snap = null;
+      showMap(phase !== 'lobby');
+      setStatus(statusForPhase());
+      break;
+    case 'snap':
+      snap = m.s;
+      snapAt = performance.now() / 1000;
+      if (phase === 'results') setStatus(statusForPhase());
+      break;
+    default:
+      break;
+  }
+}
+
+function updateInfo(): void {
+  if (!snap) return setText(infoEl, '');
+  const t = Math.max(0, Math.ceil(snap.t / 10));
+  const time = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+  const hearts = '♥'.repeat(snap.lives) + '♡'.repeat(Math.max(0, LIVES - snap.lives));
+  setText(infoEl, `${time}   ${hearts}   ◆ ${snap.score}`);
+}
+
+function frame(): void {
+  const now = performance.now() / 1000;
+  while (rings.length > 0 && now - rings[0].at > LOCAL_RING_SECONDS) rings.shift();
+  if (!canvas.hidden && setup) {
+    const { w, h, dpr } = fitCanvas(canvas);
+    fit = fitArena(w, h, PADDING);
+    renderSpotter(ctx, dpr, fit, setup.layout, snap, snap ? now - snapAt : 0, rings, now);
+    updateInfo();
+  }
+  requestAnimationFrame(frame);
+}
+
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (phase !== 'playing' || !conn) return;
+  const box = canvas.getBoundingClientRect();
+  const p = screenToWorld(fitArena(box.width, box.height, PADDING), { x: e.clientX - box.left, y: e.clientY - box.top });
+  if (!p) return;
+  conn.send({ type: 'tap', x: Math.round(p.x), y: Math.round(p.y) });
+  rings.push({ x: p.x, y: p.y, at: performance.now() / 1000 });
+});
+
+function start(code: string): void {
+  room = code;
+  form.hidden = true;
+  history.replaceState(null, '', `${location.pathname}?room=${code}`);
+  connect();
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const code = input.value.trim().toUpperCase();
+  if (isRoomCode(code)) start(code);
+  else setText(formHint, 'Use the 4 characters shown on the big screen.');
+});
+
+const fromUrl = (new URLSearchParams(location.search).get('room') ?? '').trim().toUpperCase();
+if (isRoomCode(fromUrl)) {
+  start(fromUrl);
+} else {
+  form.hidden = false;
+  setStatus('Enter the room code from the big screen');
+  input.focus();
+}
+requestAnimationFrame(frame);

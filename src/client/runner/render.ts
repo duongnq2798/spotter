@@ -1,16 +1,11 @@
-import { ARENA_H, ARENA_W, LIGHT_RADIUS } from '../../sim/constants';
+import { LIGHT_RADIUS } from '../../sim/constants';
 import type { World } from '../../sim/world';
 import { drawArena, drawCone, drawCore, drawPing, drawRunner, drawSentry, fitCanvas, PALETTE, type View } from '../draw';
+import { fitArena } from '../fit';
 
 const PADDING = 16;
 
 let dark: HTMLCanvasElement | null = null;
-
-/** Scale and offset that fit the arena, centred, inside a w × h CSS-pixel box. */
-function arenaFit(w: number, h: number) {
-  const scale = Math.max(0.01, Math.min((w - 2 * PADDING) / ARENA_W, (h - 2 * PADDING) / ARENA_H));
-  return { scale, ox: (w - ARENA_W * scale) / 2, oy: (h - ARENA_H * scale) / 2 };
-}
 
 /**
  * Draws the Runner's view: the arena and everything in it, then darkness everywhere except a soft circle of
@@ -24,7 +19,7 @@ export function renderRunner(canvas: HTMLCanvasElement, world: World | null, tim
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   if (!world) return;
 
-  const f = arenaFit(w, h);
+  const f = fitArena(w, h, PADDING);
   const s = f.scale * dpr;
   ctx.setTransform(s, 0, 0, s, f.ox * dpr, f.oy * dpr);
   const v: View = { ctx, scale: f.scale };

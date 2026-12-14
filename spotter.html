@@ -2,10 +2,66 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Spotter: be the eyes</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --bg: #05070c;
+        --text: #f4f6fb;
+        --dim: #9aa6bd;
+        --go: #56b4e9;
+        --core: #f0e442;
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html, body {
+        margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font);
+        overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #map { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; }
+      #info {
+        position: fixed; top: 0; left: 0; right: 0; padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+        text-align: center; font-size: clamp(18px, 4.5vmin, 34px); font-weight: 800; pointer-events: none;
+        white-space: pre; text-shadow: 0 0 8px var(--bg);
+      }
+      #status {
+        position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px max(14px, env(safe-area-inset-bottom));
+        text-align: center; font-size: clamp(16px, 4vmin, 28px); font-weight: 700; pointer-events: none;
+        background: linear-gradient(transparent, rgba(5, 7, 12, 0.92));
+      }
+      #join {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 16px; padding: 24px;
+      }
+      #join label { font-size: clamp(18px, 5vmin, 30px); color: var(--dim); text-align: center; }
+      #room-input {
+        width: 6.2em; font: 800 clamp(40px, 14vmin, 80px) var(--font); text-align: center; letter-spacing: 0.15em;
+        text-transform: uppercase; background: #0f1522; color: var(--text); border: 3px solid var(--go);
+        border-radius: 12px; padding: 8px 0 8px 0.15em;
+      }
+      #join button {
+        font: 800 clamp(20px, 6vmin, 32px) var(--font); padding: 12px 40px; border-radius: 12px; border: 0;
+        background: var(--go); color: #05070c;
+      }
+      #join-hint { min-height: 1.4em; color: var(--core); font-size: clamp(14px, 4vmin, 22px); text-align: center; }
+    </style>
   </head>
   <body>
-    <h1>Spotter</h1>
+    <canvas id="map" data-testid="spotter-map" hidden></canvas>
+    <div id="info" hidden></div>
+
+    <form id="join" hidden>
+      <label for="room-input">Room code on the big screen</label>
+      <input id="room-input" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+      <button type="submit">Join</button>
+      <div id="join-hint"></div>
+    </form>
+
+    <div id="status" data-testid="spotter-status">Connecting…</div>
+
+    <script type="module" src="/src/client/spotter/main.ts"></script>
   </body>
 </html>
