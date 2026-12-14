@@ -4,9 +4,11 @@ The prompts for the Claude Agent in JetBrains Air (inside Rider), word for word.
 
 Plan 1 (`docs/superpowers/plans/2026-12-14-spotter-plan-1-prototype.md`) splits the work: Claude Code in the Claude desktop app did Task 1 (commit `ce4b7e8`) and does Tasks 6, 7 and 10; Air does Tasks 2–5, 8 and 9.
 
+The IDE is PyCharm 2026.3. The plan first named Rider, and the first prompt below still says "(Rider)" because it is kept word for word; Rider was never installed, and the owner chose on 2026-12-14 to stay in PyCharm.
+
 ---
 
-## Tasks 2 and 3: geometry, arenas and round setup (first prompt, prepared 2026-12-14, not yet sent)
+## Tasks 2 and 3: geometry, arenas and round setup (first prompt, sent 2026-12-14)
 
 ```
 Read AGENTS.md first, then Tasks 2 and 3 in
@@ -34,6 +36,48 @@ Commit rules for every commit:
   (never .idea/workspace.xml). Never git add -A. Never stage node_modules/, dist/ or .superpowers/.
 - Commit message: the subject line the plan gives for that task, a short body, and the line
   "Made with Claude Agent in JetBrains Air (Rider)." before any trailers.
+
+Finish with a short summary: the two commit hashes with one line each, the test count, and
+anything you could not verify or had to decide yourself. Do not push.
+```
+
+**What happened.** The owner pasted this prompt into the Claude Agent in JetBrains Air inside PyCharm 2026.3 (Rider was not installed). The agent made two commits, then shown as `e08058a` (Task 2) and `671f9d8` (Task 3), and added PyCharm's project files under `.idea/`.
+
+**Review by Claude Code (2026-12-14).** The code matches the plan: geometry with sub-stepped movement and a Liang–Barsky line test; three original layouts (Foundry, Switchback, Atrium) with a deep-copied round setup; a flood-fill test helper. `npm test` passed with 11 tests, and `npm run build` passed. One error was found: both commit messages said "Made with Claude Agent in JetBrains Air (Rider)", following the prompt, but the work ran in PyCharm (`.idea/spotter.iml` is a PyCharm Python module, and Rider is not installed). With the owner's approval, Claude Code reworded the two messages to say PyCharm. The code was not changed, and the branch had not been pushed. The commits are now `a1a2258` (Task 2) and `6c67119` (Task 3).
+
+---
+
+## Tasks 4 and 5: world simulation and pings (second prompt, prepared 2026-12-14, not yet sent)
+
+```
+Your Tasks 2 and 3 were reviewed outside the IDE: the code matches the plan, 11 tests and the
+build pass. One correction: your commit messages said "(Rider)" because my prompt did, but this
+project runs in PyCharm. The two messages were reworded to "(PyCharm)" (now a1a2258 and 6c67119).
+From now on write "Made with Claude Agent in JetBrains Air (PyCharm)." in every commit.
+
+Now do Task 4, then Task 5, from docs/superpowers/plans/2026-12-14-spotter-plan-1-prototype.md,
+committing after each. Read the Global Constraints and Review Focus at the top of the plan again,
+and AGENTS.md.
+
+For each task:
+- Write the tests first, exactly as the plan gives them, and write out in full the tests the plan
+  only describes in a comment. Run them and check they fail because the code is missing.
+- Then implement with the exact names, signatures and constant values in the plan.
+- Task 4 defines the Ping and PingKind types in src/sim/world.ts; Task 5 adds the functions in
+  src/sim/pings.ts and calls agePings from stepWorld, also while the Runner is frozen.
+- For the sentry sight tests, follow the plan: clear w.setup.layout.walls, add only the walls a
+  test needs, and hold a sentry still with a one-point route. No test may depend on the exact
+  shape of a layout.
+- Add one more test to Task 4: a fresh world from each of the first 30 seeds does not see the
+  Runner on its first tick (a sentry must never catch the Runner at spawn). If a layout fails it,
+  move that layout's routes or spawn so it passes; do not loosen the test.
+
+Commit rules for every commit:
+- Run npm test and npm run build first. Both must pass.
+- Stage only the files you created or changed, by name. Never git add -A. Never stage
+  node_modules/, dist/, .superpowers/ or .idea/workspace.xml.
+- Commit message: the subject line the plan gives for that task, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
 
 Finish with a short summary: the two commit hashes with one line each, the test count, and
 anything you could not verify or had to decide yourself. Do not push.
