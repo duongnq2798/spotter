@@ -10,29 +10,19 @@ import {
 } from '../sim/constants';
 import { rayLength, type Rect } from '../sim/geometry';
 import type { PingKind } from '../sim/world';
+import { THEME, withAlpha } from './theme';
 
 /**
- * Shared colours, chosen from a colour-blind-safe set (Okabe–Ito hues) and lightened where needed to read on a
- * dark background. Sentries, cores, the runner and the two ping kinds also differ by shape.
+ * Shared colours, from the theme file (`theme.ts`): colour-blind-safe hues, and sentries, cores, the runner and the
+ * two ping kinds also differ by shape.
  */
-export const PALETTE = {
-  bg: '#05070c',
-  floor: '#0f1522',
-  grid: '#172034',
-  wall: '#4a5a7a',
-  wallEdge: '#9fb3d9',
-  runner: '#ffffff',
-  runnerRing: '#56b4e9',
-  frozen: '#8a94a6',
-  sentry: '#d55e00',
-  sentryEye: '#fff3e0',
-  cone: 'rgba(213, 94, 0, 0.22)',
-  core: '#f0e442',
-  go: '#56b4e9',
-  danger: '#e69f00',
-  text: '#f4f6fb',
-  dim: '#9aa6bd',
-} as const;
+export const PALETTE = { ...THEME.colors, cone: withAlpha(THEME.colors.sentry, 0.22) } as const;
+
+/** `prefers-reduced-motion: reduce`: cores stop pulsing. Set once by each page. */
+let reducedMotion = false;
+export function setReducedMotion(reduce: boolean): void {
+  reducedMotion = reduce;
+}
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
@@ -113,10 +103,10 @@ export function drawSentry(v: View, x: number, y: number, facing: number): void 
   ctx.fill();
 }
 
-/** Core: a diamond that pulses gently. `time` is in seconds. */
+/** Core: a diamond that pulses gently (still under reduced motion). `time` is in seconds. */
 export function drawCore(v: View, x: number, y: number, time: number): void {
   const { ctx } = v;
-  const r = atLeast(v, CORE_RADIUS * 0.75, 7) * (1 + 0.08 * Math.sin(time * 4));
+  const r = atLeast(v, CORE_RADIUS * 0.75, 7) * (reducedMotion ? 1 : 1 + 0.08 * Math.sin(time * 4));
   ctx.fillStyle = PALETTE.core;
   ctx.strokeStyle = PALETTE.bg;
   ctx.lineWidth = atLeast(v, 2, 1);

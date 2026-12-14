@@ -3,12 +3,13 @@ import { isRoomCode } from '../../net/roomCode';
 import type { Snapshot } from '../../net/snapshot';
 import { LIVES } from '../../sim/constants';
 import { buildRound, type RoundSetup } from '../../sim/round';
-import { fitCanvas } from '../draw';
+import { fitCanvas, setReducedMotion } from '../draw';
 import { fitArena, screenToWorld, type Fit, type Insets } from '../fit';
 import { shouldReconnect } from '../liveness';
 import { connectRelay, relayUrl, retryDelay, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
 import { isKeyMessage, keyChannelName, RUNNER_KEYS, type KeyMessage } from '../keyRelay';
 import { landscapeHint } from '../orientation';
+import { applyTheme, THEME } from '../theme';
 import { keepAwake } from '../wake';
 import { LOCAL_RING_SECONDS, renderSpotter, type LocalRing } from './render';
 
@@ -26,6 +27,9 @@ const form = $<HTMLFormElement>('join');
 const input = $<HTMLInputElement>('room-input');
 const formHint = $('join-hint');
 const ctx = canvas.getContext('2d')!;
+applyTheme(document.documentElement, THEME);
+setReducedMotion(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+
 const url = relayUrl(location, import.meta.env.VITE_RELAY_URL as string | undefined);
 
 let room = '';

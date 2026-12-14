@@ -29,7 +29,9 @@ import { isKeyMessage, keyChannelName, oneDeviceLink } from '../keyRelay';
 import { initialInitials, initialsEvent, initialsText, safeInitials, type InitialsInput, type InitialsState } from '../initials';
 import { BOARD_SHOW, createBoard, localBoardStorage, type BoardEntry, type BoardMode } from '../leaderboard';
 import { qrSvg } from '../qr';
-import { createSpeaker } from '../speech';
+import { setReducedMotion } from '../draw';
+import { CALLOUT_TEXT, createSpeaker } from '../speech';
+import { applyTheme, THEME } from '../theme';
 import { renderRunner } from './render';
 import { renderReplay } from './replayRender';
 
@@ -37,6 +39,9 @@ const params = new URLSearchParams(location.search);
 const seedParam = intParam('seed');
 const roundSecondsParam = positiveParam('roundSeconds');
 const attractAfter = positiveParam('attractAfter') ?? ATTRACT_AFTER_SECONDS;
+
+applyTheme(document.documentElement, THEME);
+setReducedMotion(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const $ = (id: string) => document.getElementById(id)!;
@@ -67,7 +72,14 @@ const ui = {
   resultsBoardTitle: $('results-board-title'),
   lobbyBoardDuo: $('lobby-board-duo'),
   lobbyBoardSolo: $('lobby-board-solo'),
+  callout: $('callout'),
+  eventName: $('event-name'),
 };
+
+if (THEME.eventName) {
+  ui.eventName.textContent = THEME.eventName;
+  ui.eventName.hidden = false;
+}
 
 /** Kept on this screen only; a blocked or broken localStorage leaves it in memory for the session. */
 const board = createBoard(
@@ -326,8 +338,16 @@ function tapAt(at: { x: number; y: number }): void {
 
 /** A spoken callout from the bot Spotter: heard only while a solo round is being played. */
 function onCallout(word: Callout): void {
-  if (flow.mode === 'solo' && flow.phase === 'playing') speaker.say(word);
+  if (flow.mode !== 'solo' || flow.phase !== 'playing') return;
+  speaker.say(word);
+  // Shown as text too, even when muted: a loud booth, or a player who cannot hear it.
+  ui.callout.textContent = CALLOUT_TEXT[word];
+  calloutFor = CALLOUT_SHOW_SECONDS;
 }
+
+/** How long a callout stays on screen as text. */
+const CALLOUT_SHOW_SECONDS = 1.2;
+let calloutFor = 0;
 
 /** The replay stage of results shows the replay; initials and the score panel come after. */
 function replaying(): boolean {
@@ -365,6 +385,7 @@ function tickDemo(): void {
 function tick(): void {
   applyFlow({ type: 'tick', dt: TICK });
   tickDemo();
+  if (calloutFor > 0) calloutFor -= TICK;
   if (flow.phase === 'playing' && world) {
     if (bot) {
       for (const a of spotterBotStep(bot, world, TICK)) {
@@ -392,6 +413,7 @@ function updateOverlay(): void {
   ui.demoTag.hidden = demo === null;
   ui.countdown.hidden = p !== 'countdown';
   ui.hud.hidden = p !== 'countdown' && p !== 'playing';
+  ui.callout.hidden = p !== 'playing' || calloutFor <= 0;
   ui.cornerCode.hidden = p === 'lobby';
   ui.results.hidden = flow.stage !== 'score';
   ui.initials.hidden = flow.stage !== 'initials';

@@ -53,6 +53,12 @@
         background: linear-gradient(transparent, rgba(5, 7, 12, 0.9));
       }
       #hud-cores { color: var(--core); }
+      /* The bot's callout as text, for a loud booth or a player who cannot hear it. */
+      #callout {
+        position: fixed; top: 4vh; left: 50%; transform: translateX(-50%); pointer-events: none;
+        font-size: clamp(40px, 11vh, 140px); font-weight: 800; color: var(--text); text-shadow: 0 0 24px var(--bg);
+      }
+      #event-name { font-size: clamp(18px, 3.6vh, 48px); font-weight: 800; color: var(--core); letter-spacing: 0.1em; }
       #hud-lives { color: #ff6b5a; letter-spacing: 0.1em; }
       /* Attract mode: the demo round plays under a dimmed lobby. */
       #lobby.demo { background: rgba(5, 7, 12, 0.62); }
@@ -95,6 +101,7 @@
     <canvas id="view"></canvas>
 
     <section id="lobby" class="panel">
+      <div id="event-name" data-testid="event-name" hidden></div>
       <div class="join-row">
         <figure class="qr-box">
           <div id="qr" data-testid="spotter-qr" role="img" aria-label="QR code with the Spotter link"></div>
@@ -106,7 +113,7 @@
           <div class="link">Or open on your phone: <span id="link" data-testid="spotter-link"></span></div>
         </div>
       </div>
-      <div id="lobby-status">Waiting for the Spotter…</div>
+      <div id="lobby-status" aria-live="polite">Waiting for the Spotter…</div>
       <div id="lobby-solo" class="help solo">No phone? Press B to play with a bot Spotter · M mutes its voice</div>
       <div class="help">Two players, one computer? <a id="one-device" data-testid="one-device-link" target="_blank" rel="noopener">Open the Spotter view in a new window</a></div>
       <div class="boards">
@@ -128,6 +135,7 @@
       <span id="hud-mute" hidden>🔇</span>
     </div>
 
+    <div id="callout" data-testid="callout" aria-live="polite" hidden></div>
     <div id="corner-code" hidden></div>
     <div id="demo-tag" data-testid="demo-tag" hidden>DEMO</div>
 

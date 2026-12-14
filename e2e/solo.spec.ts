@@ -102,3 +102,12 @@ test('Space during the replay skips to the score panel, and Space again goes to 
   await page.keyboard.press('Space');
   await expect(page.getByTestId('room-code')).toBeVisible();
 });
+
+test('solo: the bot\'s callouts are also shown as text, for a loud booth or a player who cannot hear them', async ({ page }) => {
+  await page.goto('/?roundSeconds=20&seed=3&debug=1');
+  await page.keyboard.press('KeyM'); // muted: the words must still show
+  await page.keyboard.press('KeyB');
+  const caption = page.getByTestId('callout');
+  await expect(caption).toBeVisible({ timeout: 15_000 });
+  await expect(caption).toHaveText(/^(Left|Right|Up|Down|Wait!|Go)$/);
+});
