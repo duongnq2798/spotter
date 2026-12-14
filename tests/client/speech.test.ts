@@ -75,3 +75,22 @@ test('the default utterance speaks at rate 1.2', () => {
     vi.unstubAllGlobals();
   }
 });
+
+test('stop cancels the line being spoken but does not mute', () => {
+  const { synth, calls } = fakeSynth();
+  const speaker = createSpeaker(synth, make);
+  speaker.say('left');
+  speaker.stop();
+  expect(calls[calls.length - 1]).toBe('cancel');
+  expect(speaker.muted()).toBe(false);
+  speaker.say('go');
+  expect(calls[calls.length - 1]).toBe('speak:Go');
+});
+
+test('stop never throws: no synth, or a throwing cancel', () => {
+  expect(() => createSpeaker(undefined, make).stop()).not.toThrow();
+  const boom = () => {
+    throw new Error('blocked');
+  };
+  expect(() => createSpeaker({ speak: () => {}, cancel: boom }, make).stop()).not.toThrow();
+});

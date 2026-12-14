@@ -12,6 +12,8 @@ export const CALLOUT_TEXT: Record<Callout, string> = {
 
 export interface Speaker {
   say(c: Callout): void;
+  /** Cuts off the line being spoken, without muting. Never throws. */
+  stop(): void;
   setMuted(m: boolean): void;
   muted(): boolean;
 }
@@ -49,6 +51,7 @@ export function createSpeaker(
         // Silence is the fallback.
       }
     },
+    stop: cancel,
     setMuted(m) {
       muted = m;
       if (m) cancel();

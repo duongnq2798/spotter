@@ -30,6 +30,7 @@ import { initialInitials, initialsEvent, initialsText, safeInitials, type Initia
 import { BOARD_SHOW, createBoard, localBoardStorage, type BoardEntry, type BoardMode } from '../leaderboard';
 import { qrSvg } from '../qr';
 import { setReducedMotion } from '../draw';
+import { createSfx } from '../sfx';
 import { CALLOUT_TEXT, createSpeaker } from '../speech';
 import { applyTheme, THEME } from '../theme';
 import { renderRunner } from './render';
@@ -136,6 +137,12 @@ const url = relayUrl(location, import.meta.env.VITE_RELAY_URL as string | undefi
 const ROOM_RETRY_MS = 2000;
 const SPOTTER_LOST_TEXT = 'Spotter disconnected — open the link again';
 const speaker = createSpeaker('speechSynthesis' in window ? window.speechSynthesis : undefined);
+const AudioCtor: typeof AudioContext | undefined =
+  window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+/** Sound effects, made on the first key or pad press. Only the real round makes sound, never the demo. */
+const sfx = createSfx(AudioCtor ? () => new AudioCtor() : undefined);
+/** The countdown number last shown, so each new number (3, 2, 1) plays one count cue. */
+let shownCount = '';
 
 function intParam(name: string): number | null {
   const v = Number(params.get(name));
@@ -310,6 +317,7 @@ function enterPhase(phase: Phase): void {
     tickCount = 0;
     log = createLog(seed, world.roundSeconds);
     bot = flow.mode === 'solo' ? createSpotterBot(world.setup.layout) : null;
+    shownCount = '';
     sendRound();
     sendSnap();
     return;
@@ -322,7 +330,11 @@ function enterPhase(phase: Phase): void {
     saved = null;
     renderLobbyBoards();
   }
+  if (phase === 'playing') sfx.play('go');
   if (phase === 'results') {
+    // A callout still being spoken must not run on into the replay.
+    speaker.stop();
+    sfx.play('end');
     replay = log ? startReplay(log) : null;
     sendSnap();
   }
@@ -332,7 +344,8 @@ function enterPhase(phase: Phase): void {
 /** A ping from the Spotter (a phone or the bot), logged for the replay. */
 function tapAt(at: { x: number; y: number }): void {
   if (!world) return;
-  addPing(world, at);
+  const ping = addPing(world, at);
+  sfx.play(ping.kind === 'danger' ? 'ping-danger' : 'ping-go');
   if (log) logTap(log, at);
 }
 
@@ -394,7 +407,10 @@ function tick(): void {
       }
     }
     const input = readKeyboard(keys);
-    stepWorld(world, input, TICK);
+    for (const ev of stepWorld(world, input, TICK)) {
+      if (ev.type === 'core') sfx.play('core');
+      else if (ev.type === 'spotted') sfx.play('spotted');
+    }
     if (log) logStep(log, input);
     if (world.over) applyFlow({ type: 'world-over', qualifies: board.qualifies(flow.mode, world.score) });
   }
@@ -437,7 +453,14 @@ function updateOverlay(): void {
   ui.lobbySolo.hidden = flow.spotterConnected;
   ui.lobbyStatus.classList.toggle('ready', flow.spotterConnected && !unreachable);
   ui.lobbyStatus.classList.toggle('warn', unreachable);
-  if (p === 'countdown') setText(ui.countdown, String(Math.max(1, Math.ceil(COUNTDOWN_SECONDS - flow.phaseTime))));
+  if (p === 'countdown') {
+    const n = String(Math.max(1, Math.ceil(COUNTDOWN_SECONDS - flow.phaseTime)));
+    if (n !== shownCount) {
+      shownCount = n;
+      sfx.play('count');
+    }
+    setText(ui.countdown, n);
+  }
   if (world) {
     const t = Math.max(0, Math.ceil(world.timeLeft));
     setText(ui.hudCores, `Cores ${world.score}`);
@@ -466,6 +489,9 @@ const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown
  * the game's, so the page's own handler can stop the browser from scrolling.
  */
 function pressKey(code: string, repeat: boolean): boolean {
+  // Browsers start audio only after a user gesture. A key relayed from a Spotter window is not one in this window,
+  // so the resume may be refused there; that stays silent.
+  sfx.unlock();
   attract = attractEvent(attract, { type: 'input' });
   if (demo) {
     demo = null;
@@ -491,8 +517,11 @@ function pressKey(code: string, repeat: boolean): boolean {
     if (!repeat) applyFlow({ type: 'start-solo' });
   } else if (code === 'KeyM') {
     if (!repeat) {
-      speaker.setMuted(!speaker.muted());
-      ui.hudMute.hidden = !speaker.muted();
+      // One mute for the voice and the effects.
+      const m = !sfx.muted();
+      speaker.setMuted(m);
+      sfx.setMuted(m);
+      ui.hudMute.hidden = !m;
     }
   } else if (MOVE_KEYS.has(code)) {
     keys.add(code);
