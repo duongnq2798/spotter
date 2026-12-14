@@ -14,7 +14,9 @@ npm run dev
 ```
 
 1. Open http://localhost:5173 on the computer: this is the big screen. It shows a room code and a Spotter link.
-2. On a phone connected to the **same Wi-Fi**, open the Spotter link (or type the code on the Spotter page). If the link starts with the wrong address, stop and start again with the right one: in PowerShell `$env:SPOTTER_HOST='192.168.x.y'; npm run dev` (in PyCharm, add `SPOTTER_HOST` to the environment of the `Spotter: dev` run configuration). Windows may ask to let Node.js through the firewall on private networks; phones cannot join until it does.
+2. On a phone connected to the **same Wi-Fi**, open the Spotter link (or type the code on the Spotter page). If the link starts with the wrong address, stop and start again with the right one: in PowerShell `$env:SPOTTER_HOST='192.168.x.y'; npm run dev` (in PyCharm, add `SPOTTER_HOST` to the environment of the `Spotter: dev` run configuration). Phones cannot join until the computer lets them in:
+   - On Windows, if the Wi-Fi is marked "Public" (cafés, events), the firewall blocks the phone. In PowerShell **run as administrator**: `New-NetFirewallRule -DisplayName 'Spotter dev' -Direction Inbound -Protocol TCP -LocalPort 5173,8787 -RemoteAddress LocalSubnet -Action Allow`. Remove it afterwards with `Remove-NetFirewallRule -DisplayName 'Spotter dev'`.
+   - Some public Wi-Fi networks stop devices from reaching each other at all. Then turn on the computer's Mobile hotspot, join it from the phone, and start with `$env:SPOTTER_HOST='192.168.137.1'; npm run dev` (Windows' usual hotspot address).
 3. When the big screen says "Spotter connected", the Runner presses **Space**. Move with **WASD** or the **arrow keys**.
 4. The Spotter shouts and taps the map: tap a sentry for "danger", the floor for "go".
 
