@@ -211,3 +211,59 @@ yourself. Do not push.
 - **Phone polish.** The wake lock is held only during countdown and play. The landscape hint is a line of text, and the map's top inset includes it.
 
 Checks Claude Code ran: `npm test` (107 tests), `npm run build` and `npm run e2e` (5 tests, including the new "can't reach the server" and QR tests) all pass. Not checked yet: whether a phone camera decodes the QR code. The owner checks that in Task 7.
+
+## Plan 3, Tasks 6 and 7: spoken callouts, end-of-round replay (fifth prompt, not sent yet)
+
+```
+We are on Plan 3 now: docs/superpowers/plans/2026-12-14-spotter-plan-3-solo.md, branch
+plan-3-solo (already checked out; stay on it). Read AGENTS.md and the plan's Global
+Constraints first. Claude Code has done Tasks 0-5: src/sim/nav.ts, src/sim/spotterBot.ts (the
+bot Spotter, with the Callout type), src/sim/runnerBot.ts, src/sim/replay.ts (RoundLog,
+startReplay, advanceReplay, replayTicksPerFrame, REPLAY_SECONDS), and solo mode on the Runner
+page (key B). npm test passes with 147 tests and npm run e2e with 18.
+
+Please do Tasks 6 and 7 of Plan 3, in that order, one commit each. Do not touch src/sim/,
+server/, worker/ or the Spotter (phone) page. Follow each task's Interfaces block exactly.
+
+Decisions already made, so you do not have to:
+- Task 6: the Runner page already calls onCallout(word) in src/client/runner/main.ts for every
+  bot callout; make it call speaker.say(word) only when flow.mode is 'solo' and the phase is
+  'playing'. Create the speaker with window.speechSynthesis when 'speechSynthesis' in window,
+  otherwise undefined. The default utterance maker sets rate 1.2 and nothing else (no voice
+  choice). Add <span id="hud-mute" hidden>🔇</span> to the HUD; key M toggles mute and shows or
+  hides it. Never throw from speech code, and never log errors from it.
+- Task 7: results now lasts REPLAY_SECONDS + RESULTS_SECONDS (10 + 8). Import REPLAY_SECONDS
+  from src/sim/replay.ts into src/client/flow.ts. The 'start' event during results with
+  phaseTime < REPLAY_SECONDS sets phaseTime to REPLAY_SECONDS (skip to the score panel); 'start'
+  after that goes to the lobby as today. Update the existing flow test that ticks 8 s to the
+  lobby so it ticks 18 s; do not weaken any other test.
+- Task 7: on entering results, the Runner page makes replay = startReplay(log). During the
+  first REPLAY_SECONDS of results, each simulation tick calls advanceReplay(replay, log,
+  replayTicksPerFrame(log, TICK)), the canvas draws renderReplay(canvas, replay, time) instead
+  of renderRunner, the score panel is hidden and a heading "Replay — what your Spotter saw"
+  (id replay-heading, data-testid="replay-heading") is shown. After that, the score panel as
+  today. Add replay: () => replay to the debug hook (?debug=1). renderReplay draws the whole
+  arena fully lit with the draw.ts helpers: arena, cores, cones, sentries, the trail as a line
+  in PALETTE.go, the Runner, and the pings. No new colours outside PALETTE.
+- Task 7: put the e2e test in e2e/solo.spec.ts using a solo round (key B,
+  ?roundSeconds=6&debug=1), so it needs no phone and runs in both Playwright projects: the
+  heading becomes visible after the round, __spotter.replay().tick grows, and once the score
+  panel shows, its score equals the live world's score.
+
+For each task, write the tests the plan gives first, run them and see them fail, then implement.
+npm run e2e starts its own servers on ports 5173, 8787 and 8788; nothing else may be using them,
+so do not leave npm run dev or npm run hosted running. If you check pages by hand, say exactly
+what you checked (for example whether you heard the voice); if you cannot, say so.
+
+Commit rules for every commit:
+- Run npm test, npm run build and npm run e2e first. All three must pass.
+- Stage only the files you created or changed, by name. Never git add -A. Never stage
+  node_modules/, dist/, .superpowers/, .wrangler/ or .idea/workspace.xml.
+- Subject lines: Task 6 "Spoken callouts for the bot Spotter"; Task 7 "End-of-round replay:
+  what your Spotter saw". Then a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+
+Finish with a short summary: the two commit hashes with one line each, the test counts (unit
+and e2e), what you checked by hand, and anything you could not verify or had to decide
+yourself. Do not push.
+```
