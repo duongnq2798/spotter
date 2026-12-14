@@ -1,4 +1,4 @@
-import { createRelayCore, type RelayIO } from '../../server/relayCore';
+import { createRelayCore, DEFAULT_LIMITS, type RelayIO } from '../../server/relayCore';
 
 function harness() {
   const sent: Array<{ to: string; text: string }> = [];
@@ -88,4 +88,32 @@ test('closed(id) tells the peer it left', () => {
   const t = paired();
   t.core.closed('s');
   expect(t.to('h')).toEqual([JSON.stringify({ type: 'peer', role: 'spotter', connected: false })]);
+});
+
+const SNAP = JSON.stringify({ type: 'snap', s: { t: 1, lives: 3, score: 0, r: [1, 2], f: 0, sn: [], c: [], p: [] } });
+
+test('a spotter tapping 50 times at once has only 8 forwarded, and none gets an error', () => {
+  const t = paired();
+  for (let i = 0; i < 50; i++) t.core.message('s', TAP, 1000);
+  expect(t.to('h')).toHaveLength(DEFAULT_LIMITS.tapsPerSecond);
+  expect(t.to('s')).toEqual([]);
+});
+
+test('the tap budget refills: 8 more taps a second later are forwarded', () => {
+  const t = paired();
+  for (let i = 0; i < 20; i++) t.core.message('s', TAP, 1000);
+  t.clear();
+  for (let i = 0; i < 20; i++) t.core.message('s', TAP, 2000);
+  expect(t.to('h')).toHaveLength(8);
+});
+
+test('a host sending 100 snapshots at once has all but 40 dropped; another room is unaffected', () => {
+  const t = paired();
+  t.core.message('h2', join('WXYZ', 'host'), 0);
+  t.core.message('s2', join('WXYZ', 'spotter'), 0);
+  t.clear();
+  for (let i = 0; i < 100; i++) t.core.message('h', SNAP, 5000);
+  for (let i = 0; i < 20; i++) t.core.message('h2', SNAP, 5000 + i * 50);
+  expect(t.to('s')).toHaveLength(DEFAULT_LIMITS.snapsPerSecond);
+  expect(t.to('s2')).toHaveLength(20);
 });
