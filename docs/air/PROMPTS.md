@@ -278,7 +278,7 @@ yourself. Do not push.
 
 Checks Claude Code ran: `npm test` (157 tests), `npm run build` and `npm run e2e` (22 tests: LAN and hosted) all pass. Not checked: whether the voice is heard on a real computer, and how the replay looks to a person. The owner checks both in Plan 3 Task 10.
 
-## Plan 4, Tasks 5 and 6: sound effects, gamepad (sixth prompt, not sent yet)
+## Plan 4, Tasks 5 and 6: sound effects, gamepad (sixth prompt, sent 2026-12-15)
 
 ```
 We are on Plan 4 now: docs/superpowers/plans/2026-12-15-spotter-plan-4-booth.md, branch
@@ -352,3 +352,22 @@ Finish with a short summary: the two commit hashes with one line each, the test 
 and e2e), what you checked by hand, and anything you could not verify or had to decide
 yourself. Do not push.
 ```
+
+**What happened.** Sent in Air inside PyCharm. The agent made `f5f421d` (Task 5) and `4df3911` (Task 6), both labelled PyCharm. As with the fifth prompt, each also carries a `Co-Authored-By: Claude Opus 5.5` trailer that Air added itself; Claude Code cannot confirm which model Air ran. Its closing summary was not passed on to Claude Code, so it is not recorded here.
+
+**Review by Claude Code (2026-12-15).** Claude Code read the diff. It follows the plan's interfaces and the prompt's decisions:
+- **Sound.** `sfx.ts` has seven cues made from oscillators, each ending by 0.6 s. One master gain at 0.3. A cue repeats at most once per 50 ms. Nothing plays before a key or pad press. Every Web Audio call is guarded.
+- **Cues are wired to the real round only:** world events for cores and being spotted, `tapAt` for pings, the countdown number, and the phase changes. The demo world never plays a cue.
+- **Muting and speech.** M mutes voice and effects together. `Speaker.stop()` cuts a callout off when results start.
+- **Gamepad.** `gamepad.ts` reads the first connected pad, with a 0.25 deadzone and the d-pad winning. Presses go through `pressKey`. An arrow press from the pad is removed from the held keys after it is handled, so it is not left held down. The keyboard wins when it gives a direction, and an unplugged pad stops the Runner.
+- **B and M** now follow the letter on the key (`e.key`).
+- **Tests.** Seven sound tests, two speech tests, eight gamepad tests, and three e2e tests that use a stubbed `navigator.getGamepads`.
+
+Checks Claude Code ran: `npm test` (205 tests), `npm run build` and `npm run e2e` (44 tests: LAN and hosted) all pass.
+
+Not checked:
+- how the sounds sound to a person;
+- a real gamepad (the e2e uses a stub);
+- an AZERTY keyboard.
+
+The owner checks sound, and a gamepad if one is at hand, in Plan 4 Task 8.
