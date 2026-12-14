@@ -29,7 +29,8 @@ Round 90 s; 3 lives; at most 3 live pings, each fades after 3 s; tap on a sentry
 | `src/sim/` | deterministic game rules: random, geometry, arenas, world, pings |
 | `src/net/` | message protocol, validation, snapshots, room codes |
 | `src/client/` | browser pages: Runner (big screen) and Spotter (phone) |
-| `server/` | relay: transport-free room logic and the Node WebSocket host |
+| `server/` | relay: transport-free relay core and room logic, and the Node WebSocket host |
+| `worker/` | hosted relay: Cloudflare Worker (serves the build, routes `/ws`) and the room Durable Object |
 | `tests/` | Vitest unit tests; `e2e/` Playwright tests |
 | `docs/superpowers/` | design and plans |
 | `docs/air/PROMPTS.md` | every Air prompt, word for word |

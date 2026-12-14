@@ -24,12 +24,24 @@ No phone? Open the Spotter link in a second browser window on the same computer.
 
 Debug options for the big screen: `?seed=N` fixes the arena, `?roundSeconds=N` shortens the round, `?debug=1` exposes `window.__spotter`.
 
+## The hosted version (Cloudflare)
+
+The same game can run as one Cloudflare Worker: it serves the pages, and each room code gets its own Durable Object that pairs the big screen with the phone. Phones then join from any network by scanning the QR code, with no firewall or Wi-Fi setup.
+
+Run it locally (no Cloudflare account needed):
+
+```
+npm run hosted   # builds with the relay on the same host, then runs wrangler dev on http://127.0.0.1:8788
+```
+
+To put your own copy online you need your own Cloudflare account: `npx wrangler login`, then `npm run build:hosted && npx wrangler deploy`. It fits the free plan.
+
 ## Checks
 
 ```
 npm test        # unit tests (Vitest)
 npm run build   # type-check and production build
-npm run e2e     # two browsers play a short round (Playwright; first run: npx playwright install chromium)
+npm run e2e     # two browsers play short rounds on the LAN setup and on the local hosted setup (Playwright; first run: npx playwright install chromium)
 ```
 
 In PyCharm the same commands are the shared run configurations `Spotter: dev`, `Spotter: test`, `Spotter: e2e` and `Spotter: build`.
