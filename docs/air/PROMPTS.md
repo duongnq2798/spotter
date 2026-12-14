@@ -158,7 +158,7 @@ Claude Code then did Task 10 (`0cd0e95`): the dev command, the end-to-end test a
 
 Suite after the fixes: 76 unit tests and 3 end-to-end tests, and the build passes.
 
-## Plan 2, Tasks 3, 5 and 6: relay address and status, QR code, phone polish (fourth prompt, written 2026-12-14)
+## Plan 2, Tasks 3, 5 and 6: relay address and status, QR code, phone polish (fourth prompt, sent 2026-12-14)
 
 ```
 We are on Plan 2 now: docs/superpowers/plans/2026-12-14-spotter-plan-2-hosted.md, branch
@@ -201,3 +201,13 @@ Finish with a short summary: the three commit hashes with one line each, the tes
 and e2e), what you checked by hand, and anything you could not verify or had to decide
 yourself. Do not push.
 ```
+
+**What happened.** Sent in Air inside PyCharm. The agent made `9d2014c` (Task 3), `4deabe6` (Task 5) and `8e8d76d` (Task 6), all labelled PyCharm. Its closing summary was not passed on to Claude Code, so it is not recorded here.
+
+**Review by Claude Code (2026-12-14).** Claude Code read the diff. The code follows the plan's interfaces and the prompt's decisions:
+- **Relay address and status.** `relayUrl` uses the same host for a path setting, `wss` on https, and port 8787 otherwise. `connectRelay` adds `?room=`, sends `ping` every 4 s, drops `pong`, and reports "unreachable" after 3 failed attempts. It also counts an attempt that gets no answer within 5 s as failed, which Air added and which is sensible.
+- **Pages.** Both pages show "Can't reach the game server — retrying…" when the relay cannot be reached.
+- **QR code.** It wraps `uqr` with a 4-module quiet zone.
+- **Phone polish.** The wake lock is held only during countdown and play. The landscape hint is a line of text, and the map's top inset includes it.
+
+Checks Claude Code ran: `npm test` (107 tests), `npm run build` and `npm run e2e` (5 tests, including the new "can't reach the server" and QR tests) all pass. Not checked yet: whether a phone camera decodes the QR code. The owner checks that in Task 7.
