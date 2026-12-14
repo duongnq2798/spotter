@@ -16,8 +16,10 @@ import {
   type Replay,
   type RoundLog,
 } from '../../sim/replay';
+import { createRunnerBot, runnerBotInput, type RunnerBot } from '../../sim/runnerBot';
 import { createSpotterBot, spotterBotStep, type Callout, type SpotterBot } from '../../sim/spotterBot';
 import { createWorld, stepWorld, type World } from '../../sim/world';
+import { ATTRACT_AFTER_SECONDS, attractEvent, initialAttract, type AttractState } from '../attract';
 import { flowEvent, initialFlow, COUNTDOWN_SECONDS, type FlowEvent, type FlowState } from '../flow';
 import { readKeyboard } from '../input';
 import { spotterLink } from '../link';
@@ -32,6 +34,7 @@ import { renderReplay } from './replayRender';
 const params = new URLSearchParams(location.search);
 const seedParam = intParam('seed');
 const roundSecondsParam = positiveParam('roundSeconds');
+const attractAfter = positiveParam('attractAfter') ?? ATTRACT_AFTER_SECONDS;
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const $ = (id: string) => document.getElementById(id)!;
@@ -53,6 +56,7 @@ const ui = {
   resultsReason: $('results-reason'),
   resultsScore: $('results-score'),
   replayBox: $('replay'),
+  demoTag: $('demo-tag'),
 };
 
 let flow: FlowState = initialFlow();
@@ -62,6 +66,12 @@ let tickCount = 0;
 /** The bot Spotter of a solo round, and the log of the current round (inputs and taps) for the replay. */
 let bot: SpotterBot | null = null;
 let log: RoundLog | null = null;
+/**
+ * Attract mode: a demo round the two bots play under the lobby while nobody is using the screen. Kept apart from
+ * `world` so nothing about it is ever sent to the relay, and it makes no sound.
+ */
+let attract: AttractState = initialAttract(1);
+let demo: { world: World; runner: RunnerBot; spotter: SpotterBot } | null = null;
 /** The end-of-round replay, played during the first REPLAY_SECONDS of results. */
 let replay: Replay | null = null;
 let roomCode = '';
@@ -219,8 +229,37 @@ function replaying(): boolean {
   return flow.phase === 'results' && flow.phaseTime < REPLAY_SECONDS && replay !== null;
 }
 
+function newDemo(seed: number): NonNullable<typeof demo> {
+  const w = createWorld(buildRound(seed));
+  return { world: w, runner: createRunnerBot(), spotter: createSpotterBot(w.setup.layout) };
+}
+
+/** Starts, steps and stops the demo round. */
+function tickDemo(): void {
+  attract = attractEvent(attract, { type: 'tick', dt: TICK, lobby: flow.phase === 'lobby', spotter: flow.spotterConnected }, attractAfter);
+  if (!attract.demo) {
+    if (demo) {
+      demo = null;
+      updateOverlay();
+    }
+    return;
+  }
+  if (!demo) {
+    demo = newDemo(attract.demoSeed);
+    updateOverlay();
+  }
+  const d = demo;
+  for (const a of spotterBotStep(d.spotter, d.world, TICK)) if (a.type === 'tap') addPing(d.world, a.at);
+  stepWorld(d.world, runnerBotInput(d.runner, d.world, TICK), TICK);
+  if (d.world.over) {
+    attract = attractEvent(attract, { type: 'demo-over' });
+    demo = newDemo(attract.demoSeed);
+  }
+}
+
 function tick(): void {
   applyFlow({ type: 'tick', dt: TICK });
+  tickDemo();
   if (flow.phase === 'playing' && world) {
     if (bot) {
       for (const a of spotterBotStep(bot, world, TICK)) {
@@ -244,6 +283,8 @@ function setText(el: HTMLElement, text: string): void {
 function updateOverlay(): void {
   const p = flow.phase;
   ui.lobby.hidden = p !== 'lobby';
+  ui.lobby.classList.toggle('demo', demo !== null);
+  ui.demoTag.hidden = demo === null;
   ui.countdown.hidden = p !== 'countdown';
   ui.hud.hidden = p !== 'countdown' && p !== 'playing';
   ui.cornerCode.hidden = p === 'lobby';
@@ -276,12 +317,17 @@ function frame(now: number): void {
   last = now;
   for (let i = 0; i < ticks; i++) tick();
   if (replaying() && replay) renderReplay(canvas, replay, now / 1000);
-  else renderRunner(canvas, world, now / 1000);
+  else renderRunner(canvas, world ?? demo?.world ?? null, now / 1000);
   requestAnimationFrame(frame);
 }
 
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 window.addEventListener('keydown', e => {
+  attract = attractEvent(attract, { type: 'input' });
+  if (demo) {
+    demo = null;
+    updateOverlay();
+  }
   if (e.code === 'Space') {
     e.preventDefault();
     if (!e.repeat) applyFlow({ type: 'start' });
@@ -301,7 +347,8 @@ window.addEventListener('keyup', e => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
 
 if (params.get('debug') === '1') {
-  (window as unknown as { __spotter: unknown }).__spotter = { world: () => world, flow: () => flow, log: () => log, replay: () => replay };
+  (window as unknown as { __spotter: unknown }).__spotter = { world: () => world, flow: () => flow, log: () => log, replay: () => replay,
+    demo: () => attract.demo, demoWorld: () => demo?.world ?? null };
 }
 
 joinRoom();

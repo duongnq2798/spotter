@@ -53,6 +53,12 @@
       }
       #hud-cores { color: var(--core); }
       #hud-lives { color: #ff6b5a; letter-spacing: 0.1em; }
+      /* Attract mode: the demo round plays under a dimmed lobby. */
+      #lobby.demo { background: rgba(5, 7, 12, 0.62); }
+      #demo-tag {
+        position: fixed; top: 1.5vh; left: 2vw; padding: 0.4vh 1vw; border: 2px solid var(--dim); border-radius: 6px;
+        color: var(--dim); font-size: clamp(14px, 2.6vh, 32px); font-weight: 800; letter-spacing: 0.2em;
+      }
       #corner-code { position: fixed; top: 1.5vh; right: 2vw; font-size: clamp(14px, 2.6vh, 32px); color: var(--dim); font-weight: 700; }
       #banner {
         position: fixed; top: 2vh; left: 50%; transform: translateX(-50%); padding: 1.2vh 2.5vw; border-radius: 10px;
@@ -103,6 +109,7 @@
     </div>
 
     <div id="corner-code" hidden></div>
+    <div id="demo-tag" data-testid="demo-tag" hidden>DEMO</div>
 
     <div id="banner" data-testid="spotter-lost" hidden>Spotter disconnected — open the link again</div>
 
