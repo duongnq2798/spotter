@@ -21,12 +21,18 @@
         overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
         -webkit-tap-highlight-color: transparent;
       }
-      #map { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; }
-      #info {
-        position: fixed; top: 0; left: 0; right: 0; padding: max(8px, env(safe-area-inset-top)) 12px 8px;
-        text-align: center; font-size: clamp(18px, 4.5vmin, 34px); font-weight: 800; pointer-events: none;
-        white-space: pre; text-shadow: 0 0 8px var(--bg);
+      /* A drag on the map never scrolls, zooms or bounces the page, and a long press never selects text. */
+      #map {
+        position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block;
+        touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none;
       }
+      #top {
+        position: fixed; top: 0; left: 0; right: 0; padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+        text-align: center; pointer-events: none; text-shadow: 0 0 8px var(--bg);
+      }
+      #hint { font-size: clamp(13px, 3.6vmin, 20px); font-weight: 600; color: var(--core); margin-bottom: 4px; }
+      #info { font-size: clamp(18px, 4.5vmin, 34px); font-weight: 800; white-space: pre; }
       #status {
         position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px max(14px, env(safe-area-inset-bottom));
         text-align: center; font-size: clamp(16px, 4vmin, 28px); font-weight: 700; pointer-events: none;
@@ -51,7 +57,10 @@
   </head>
   <body>
     <canvas id="map" data-testid="spotter-map" hidden></canvas>
-    <div id="info" hidden></div>
+    <div id="top" hidden>
+      <div id="hint" data-testid="landscape-hint" hidden>Turn your phone sideways for a bigger map</div>
+      <div id="info"></div>
+    </div>
 
     <form id="join" hidden>
       <label for="room-input">Room code on the big screen</label>

@@ -7,6 +7,8 @@ import { fitCanvas } from '../draw';
 import { fitArena, screenToWorld, type Fit, type Insets } from '../fit';
 import { shouldReconnect } from '../liveness';
 import { connectRelay, relayUrl, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
+import { landscapeHint } from '../orientation';
+import { keepAwake } from '../wake';
 import { LOCAL_RING_SECONDS, renderSpotter, type LocalRing } from './render';
 
 const PADDING = 8;
@@ -17,6 +19,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const canvas = $<HTMLCanvasElement>('map');
 const statusEl = $('status');
 const infoEl = $('info');
+const topEl = $('top');
+const hintEl = $('hint');
 const form = $<HTMLFormElement>('join');
 const input = $<HTMLInputElement>('room-input');
 const formHint = $('join-hint');
@@ -46,7 +50,20 @@ function setStatus(text: string): void {
 
 function showMap(show: boolean): void {
   canvas.hidden = !show;
-  infoEl.hidden = !show;
+  topEl.hidden = !show;
+  // No map means no round (waiting, an error or a lost game screen): let the phone sleep again.
+  if (!show) setAwake(false);
+}
+
+let stopAwake: (() => void) | null = null;
+
+/** Keeps the screen on while a round is on, so the Spotter's phone does not sleep mid-round. */
+function setAwake(on: boolean): void {
+  if (on && !stopAwake) stopAwake = keepAwake(navigator, document);
+  else if (!on && stopAwake) {
+    stopAwake();
+    stopAwake = null;
+  }
 }
 
 function connect(): void {
@@ -120,6 +137,7 @@ function onMessage(m: AnyMsg): void {
       phase = m.phase;
       if (phase === 'lobby' || phase === 'countdown') snap = null;
       showMap(phase !== 'lobby');
+      setAwake(phase === 'countdown' || phase === 'playing');
       setStatus(statusForPhase());
       break;
     case 'snap':
@@ -150,7 +168,7 @@ function checkLink(): void {
 
 /** Keeps the arena clear of the time bar at the top and the status bar at the bottom, so nothing is hidden. */
 function insets(): Insets {
-  return { top: infoEl.hidden ? 0 : infoEl.offsetHeight, bottom: statusEl.offsetHeight };
+  return { top: topEl.hidden ? 0 : topEl.offsetHeight, bottom: statusEl.offsetHeight };
 }
 
 function frame(): void {
@@ -158,6 +176,7 @@ function frame(): void {
   checkLink();
   while (rings.length > 0 && now - rings[0].at > LOCAL_RING_SECONDS) rings.shift();
   if (!canvas.hidden && setup) {
+    hintEl.hidden = !landscapeHint(window.innerWidth, window.innerHeight);
     const { w, h, dpr } = fitCanvas(canvas);
     fit = fitArena(w, h, PADDING, insets());
     renderSpotter(ctx, dpr, fit, setup.layout, snap, snap ? now - snapAt : 0, rings, now);
