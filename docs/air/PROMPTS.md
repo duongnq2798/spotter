@@ -47,7 +47,7 @@ anything you could not verify or had to decide yourself. Do not push.
 
 ---
 
-## Tasks 4 and 5: world simulation and pings (second prompt, prepared 2026-12-14, not yet sent)
+## Tasks 4 and 5: world simulation and pings (second prompt, sent 2026-12-14)
 
 ```
 Your Tasks 2 and 3 were reviewed outside the IDE: the code matches the plan, 11 tests and the
@@ -81,4 +81,58 @@ Commit rules for every commit:
 
 Finish with a short summary: the two commit hashes with one line each, the test count, and
 anything you could not verify or had to decide yourself. Do not push.
+```
+
+**What happened.** Sent in Air inside PyCharm. The agent made `22be716` (Task 4) and `d62d559` (Task 5), both labelled PyCharm. It added the extra test the prompt asked for (no sentry sees the Runner on the first tick for seeds 0–29), and on its own initiative it added a test that pings keep fading while the Runner is frozen.
+
+**Review by Claude Code (2026-12-14).** The code matches the plan's names, constants and rules. `npm test` passed with 25 tests, and `npm run build` passed. Noted for the fun check, not changed: after a freeze ends there is no grace period, so a Runner frozen inside a slow sentry's cone can lose a second life 1.5 s later.
+
+Claude Code then did Task 6, the protocol (`db50c27`), and Task 7, the relay (`940f584`), in the Claude desktop app. Suite: 57 tests.
+
+---
+
+## Tasks 8 and 9: the Runner page and the Spotter page (third prompt, prepared 2026-12-14, not yet sent)
+
+```
+Tasks 4 and 5 were reviewed outside the IDE: they match the plan, and the commit labels are right.
+Since then Claude Code added Task 6 (src/net/: protocol, snapshots, room codes) and Task 7
+(server/: RoomRegistry and the ws relay). npm test passes with 57 tests.
+
+Now do Task 8, then Task 9, from docs/superpowers/plans/2026-12-14-spotter-plan-1-prototype.md,
+committing after each. Read AGENTS.md, the plan's Global Constraints and Review Focus, and the
+design doc's "How a round plays" section first. Use the exact names, signatures, constants,
+texts and data-testid values in the plan: Task 10's end-to-end test depends on them
+("Spotter connected", room-code, spotter-lost, "Cores N", spotter-map, spotter-status,
+"Room full", window.__spotter with ?debug=1).
+
+Things the plan leaves open that you must follow:
+- The relay forwards only "round" and "snap" from the host and only "tap" from the spotter
+  (server/nodeRelay.ts). Send nothing else between the pages.
+- The host sends a "round" message (same seed) on every phase change, and again whenever a
+  spotter connects (peer spotter connected:true), so a spotter that joins or rejoins mid-round
+  can rebuild the arena with buildRound(seed) at once.
+- The host turns each "tap" into a ping with addPing only while the phase is playing.
+- Look: original geometric shapes on a dark background, high contrast, readable from a few
+  metres. Pings and sentries must differ by shape as well as colour (ring = go,
+  triangle = danger). No images, fonts or sounds from anywhere else; the system font stack is
+  fine.
+- Both pages must stay responsive to window resizing; the Spotter page must work in portrait
+  and landscape on a phone (touch and mouse, via pointer events).
+
+For each task, write the tests the plan gives first, run them and see them fail, then implement.
+The pages themselves have no unit tests; Task 10 adds an end-to-end test. You can check them by
+hand: in two terminals run "npx tsx server/main.ts" and "npx vite", open the Runner page and the
+Spotter link the Runner page shows. In your summary, say exactly what you checked by hand and
+what you could not check (for example if you cannot open a browser). Stop both processes before
+you finish.
+
+Commit rules for every commit:
+- Run npm test and npm run build first. Both must pass.
+- Stage only the files you created or changed, by name. Never git add -A. Never stage
+  node_modules/, dist/, .superpowers/ or .idea/workspace.xml.
+- Commit message: the subject line the plan gives for that task, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+
+Finish with a short summary: the two commit hashes with one line each, the test count, what
+you checked by hand, and anything you could not verify or had to decide yourself. Do not push.
 ```
