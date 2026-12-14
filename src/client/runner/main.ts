@@ -15,6 +15,7 @@ import { createFixedStep } from '../loop';
 import { connectRelay, relayUrl, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
 import { keepCode } from '../liveness';
 import { qrSvg } from '../qr';
+import { createSpeaker } from '../speech';
 import { renderRunner } from './render';
 
 const params = new URLSearchParams(location.search);
@@ -34,6 +35,7 @@ const ui = {
   hudCores: $('hud-cores'),
   hudLives: $('hud-lives'),
   hudTime: $('hud-time'),
+  hudMute: $('hud-mute'),
   cornerCode: $('corner-code'),
   banner: $('banner'),
   results: $('results'),
@@ -62,6 +64,7 @@ const url = relayUrl(location, import.meta.env.VITE_RELAY_URL as string | undefi
 /** Wait between asks for this tab's own code while the relay still holds the old connection. */
 const ROOM_RETRY_MS = 2000;
 const SPOTTER_LOST_TEXT = 'Spotter disconnected — open the link again';
+const speaker = createSpeaker('speechSynthesis' in window ? window.speechSynthesis : undefined);
 
 function intParam(name: string): number | null {
   const v = Number(params.get(name));
@@ -188,8 +191,10 @@ function tapAt(at: { x: number; y: number }): void {
   if (log) logTap(log, at);
 }
 
-/** A spoken callout from the bot Spotter. Speech is added in Task 6 of Plan 3. */
-function onCallout(_word: Callout): void {}
+/** A spoken callout from the bot Spotter: heard only while a solo round is being played. */
+function onCallout(word: Callout): void {
+  if (flow.mode === 'solo' && flow.phase === 'playing') speaker.say(word);
+}
 
 function tick(): void {
   applyFlow({ type: 'tick', dt: TICK });
@@ -256,6 +261,11 @@ window.addEventListener('keydown', e => {
     if (!e.repeat) applyFlow({ type: 'start' });
   } else if (e.code === 'KeyB') {
     if (!e.repeat) applyFlow({ type: 'start-solo' });
+  } else if (e.code === 'KeyM') {
+    if (!e.repeat) {
+      speaker.setMuted(!speaker.muted());
+      ui.hudMute.hidden = !speaker.muted();
+    }
   } else if (MOVE_KEYS.has(e.code)) {
     e.preventDefault();
     keys.add(e.code);
