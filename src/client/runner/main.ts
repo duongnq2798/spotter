@@ -8,6 +8,7 @@ import { buildRound } from '../../sim/round';
 import { createWorld, stepWorld, type World } from '../../sim/world';
 import { flowEvent, initialFlow, COUNTDOWN_SECONDS, type FlowEvent, type FlowState } from '../flow';
 import { readKeyboard } from '../input';
+import { spotterLink } from '../link';
 import { createFixedStep } from '../loop';
 import { connectRelay, relayUrl, type RelayConnection } from '../net';
 import { renderRunner } from './render';
@@ -60,7 +61,7 @@ function positiveParam(name: string): number | null {
 function joinRoom(): void {
   conn?.close();
   roomCode = makeRoomCode(createRng(Date.now() + codeAttempt++));
-  const link = `${location.origin}/spotter.html?room=${roomCode}`;
+  const link = spotterLink(location.origin, import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined, roomCode);
   ui.code.textContent = roomCode;
   ui.link.textContent = link;
   ui.cornerCode.textContent = `Room ${roomCode}`;

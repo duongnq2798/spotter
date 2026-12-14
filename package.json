@@ -6,8 +6,10 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "dev": "tsx scripts/dev.ts",
     "test": "vitest run",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

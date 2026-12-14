@@ -6,14 +6,31 @@ Spotter is a 90-second, two-player mini game made for an esports booth. The Runn
 
 Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress.
 
-## Run it
+## Play it on one computer and a phone
 
 ```
 npm install
-npm test
+npm run dev
 ```
 
-More (the dev server, playing on a phone) arrives with the prototype.
+1. Open http://localhost:5173 on the computer: this is the big screen. It shows a room code and a Spotter link.
+2. On a phone connected to the **same Wi-Fi**, open the Spotter link (or type the code on the Spotter page). If the link starts with the wrong address, stop and run `SPOTTER_HOST=<this computer's LAN IP> npm run dev`. Windows may ask to let Node.js through the firewall on private networks; phones cannot join until it does.
+3. When the big screen says "Spotter connected", the Runner presses **Space**. Move with **WASD** or the **arrow keys**.
+4. The Spotter shouts and taps the map: tap a sentry for "danger", the floor for "go".
+
+No phone? Open the Spotter link in a second browser window on the same computer.
+
+Debug options for the big screen: `?seed=N` fixes the arena, `?roundSeconds=N` shortens the round, `?debug=1` exposes `window.__spotter`.
+
+## Checks
+
+```
+npm test        # unit tests (Vitest)
+npm run build   # type-check and production build
+npm run e2e     # two browsers play a short round (Playwright; first run: npx playwright install chromium)
+```
+
+In PyCharm the same commands are the shared run configurations `Spotter: dev`, `Spotter: test`, `Spotter: e2e` and `Spotter: build`.
 
 ## Licence
 
