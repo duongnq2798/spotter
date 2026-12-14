@@ -6,7 +6,7 @@
 
 /** Keys the Runner uses; only these are passed on. */
 export const RUNNER_KEYS: ReadonlySet<string> = new Set([
-  'Space', 'KeyB', 'KeyM',
+  'Space', 'KeyB', 'KeyM', 'Enter', 'Escape',
   'KeyW', 'KeyA', 'KeyS', 'KeyD',
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
 ]);

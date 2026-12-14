@@ -72,7 +72,21 @@
       }
       #replay-heading { margin: 0; font-size: clamp(20px, 5vh, 64px); font-weight: 800; color: var(--text); }
       #replay .skip { font-size: clamp(14px, 2.4vh, 30px); color: var(--dim); }
-      #results { background: rgba(5, 7, 12, 0.82); }
+      #results, #initials { background: rgba(5, 7, 12, 0.82); }
+      /* Leaderboard: the lobby shows both lists side by side, the score panel the round's own list. */
+      .boards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1vh 6vw; }
+      .board h3 { margin: 0 0 0.6vh; font-size: clamp(14px, 2.4vh, 30px); color: var(--dim); letter-spacing: 0.2em; text-transform: uppercase; }
+      .board ol { margin: 0; padding: 0; list-style: none; font-size: clamp(16px, 2.8vh, 36px); font-weight: 700; font-variant-numeric: tabular-nums; }
+      .board li { display: flex; gap: 1.2em; justify-content: space-between; min-width: 9em; padding: 0.1em 0.5em; border-radius: 6px; }
+      .board li .rank { color: var(--dim); }
+      .board li.new { background: var(--core); color: var(--bg); }
+      .board li.new .rank { color: var(--bg); }
+      .board li.gap { justify-content: center; color: var(--dim); }
+      .board .empty { color: var(--dim); font-size: clamp(14px, 2.4vh, 30px); }
+      #initials h2 { margin: 0; font-size: clamp(28px, 7vh, 90px); font-weight: 800; color: var(--core); }
+      #initials-letters { display: flex; gap: 2vw; font-size: clamp(64px, 20vh, 240px); font-weight: 800; line-height: 1; }
+      #initials-letters span { min-width: 1ch; text-align: center; border-bottom: 0.08em solid transparent; }
+      #initials-letters span.at { border-bottom-color: var(--go); color: var(--go); }
       #results-reason { font-size: clamp(28px, 7vh, 90px); font-weight: 800; }
       #results-score { font-size: clamp(48px, 16vh, 200px); font-weight: 800; color: var(--core); line-height: 1; }
     </style>
@@ -95,6 +109,10 @@
       <div id="lobby-status">Waiting for the Spotter…</div>
       <div id="lobby-solo" class="help solo">No phone? Press B to play with a bot Spotter · M mutes its voice</div>
       <div class="help">Two players, one computer? <a id="one-device" data-testid="one-device-link" target="_blank" rel="noopener">Open the Spotter view in a new window</a></div>
+      <div class="boards">
+        <div class="board"><h3>Pairs</h3><ol id="lobby-board-duo" data-testid="lobby-board-duo"></ol></div>
+        <div class="board"><h3>Solo with bot</h3><ol id="lobby-board-solo" data-testid="lobby-board-solo"></ol></div>
+      </div>
       <div class="help">
         Runner: move with WASD or the arrow keys. You only see a small circle of light.<br />
         Spotter: you see everything. Shout, and tap the map: on a sentry for danger, anywhere else for go.
@@ -120,9 +138,16 @@
       <div class="skip">Space skips</div>
     </div>
 
+    <section id="initials" class="panel" data-testid="initials" hidden>
+      <h2>New high score!</h2>
+      <div id="initials-letters" data-testid="initials-letters"><span></span><span></span><span></span></div>
+      <div class="help">↑↓ letter · ←→ move · Space next · Esc skip</div>
+    </section>
+
     <section id="results" class="panel" hidden>
-      <div id="results-reason"></div>
+      <div id="results-reason" aria-live="polite"></div>
       <div id="results-score"></div>
+      <div class="board"><h3 id="results-board-title"></h3><ol id="results-board"></ol></div>
       <div class="help">Press Space to play again</div>
     </section>
 

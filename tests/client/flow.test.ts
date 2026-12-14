@@ -1,4 +1,4 @@
-import { flowEvent, initialFlow, RESULTS_SECONDS, type FlowState } from '../../src/client/flow';
+import { flowEvent, INITIALS_SECONDS, initialFlow, RESULTS_SECONDS, type FlowState } from '../../src/client/flow';
 import { REPLAY_SECONDS } from '../../src/sim/replay';
 
 function playing(): FlowState {
@@ -18,37 +18,73 @@ test('start needs a spotter, then countdown, playing, results, lobby', () => {
   expect(s.phase).toBe('countdown');
   s = flowEvent(s, { type: 'tick', dt: 3 });
   expect(s.phase).toBe('playing');
-  s = flowEvent(s, { type: 'world-over' });
+  s = flowEvent(s, { type: 'world-over', qualifies: false });
   expect(s.phase).toBe('results');
   s = flowEvent(s, { type: 'tick', dt: 18 });
   expect(s.phase).toBe('lobby');
 });
 
-test('results lasts the replay plus the score panel: 18 s', () => {
+test('a round that does not qualify: replay 10 s, score 8 s, then the lobby (18 s)', () => {
   expect(REPLAY_SECONDS + RESULTS_SECONDS).toBe(18);
-  let s = flowEvent(playing(), { type: 'world-over' });
-  s = flowEvent(s, { type: 'tick', dt: 17.9 });
+  let s = flowEvent(playing(), { type: 'world-over', qualifies: false });
+  expect(s.stage).toBe('replay');
+  s = flowEvent(s, { type: 'tick', dt: REPLAY_SECONDS });
+  expect(s.stage).toBe('score');
+  s = flowEvent(s, { type: 'tick', dt: RESULTS_SECONDS - 0.1 });
   expect(s.phase).toBe('results');
   s = flowEvent(s, { type: 'tick', dt: 0.1 });
   expect(s.phase).toBe('lobby');
 });
 
-test('start during the replay skips to the score panel; start on the score panel goes to the lobby', () => {
-  let s = flowEvent(playing(), { type: 'world-over' });
-  s = flowEvent(s, { type: 'tick', dt: 4 });
-  s = flowEvent(s, { type: 'start' });
-  expect(s.phase).toBe('results');
-  expect(s.phaseTime).toBe(REPLAY_SECONDS);
-  s = flowEvent(s, { type: 'tick', dt: 1 });
-  expect(s.phase).toBe('results');
-  s = flowEvent(s, { type: 'start' });
+test('a qualifying round: replay, then initials until initials-done, then score', () => {
+  let s = flowEvent(playing(), { type: 'world-over', qualifies: true });
+  s = flowEvent(s, { type: 'tick', dt: REPLAY_SECONDS });
+  expect(s.stage).toBe('initials');
+  expect(flowEvent(s, { type: 'start' })).toEqual(s); // Space confirms a letter, not the flow
+  s = flowEvent(s, { type: 'tick', dt: 5 });
+  s = flowEvent(s, { type: 'initials-done' });
+  expect(s.stage).toBe('score');
+  expect(s.stageTime).toBe(0);
+  s = flowEvent(s, { type: 'tick', dt: RESULTS_SECONDS });
   expect(s.phase).toBe('lobby');
 });
 
-test('start exactly at the end of the replay goes to the lobby', () => {
-  let s = flowEvent(playing(), { type: 'world-over' });
+test('nobody enters initials: after INITIALS_SECONDS the score shows, then the lobby comes back', () => {
+  expect(INITIALS_SECONDS).toBe(20);
+  let s = flowEvent(playing(), { type: 'world-over', qualifies: true });
   s = flowEvent(s, { type: 'tick', dt: REPLAY_SECONDS });
-  expect(flowEvent(s, { type: 'start' }).phase).toBe('lobby');
+  s = flowEvent(s, { type: 'tick', dt: INITIALS_SECONDS - 0.1 });
+  expect(s.stage).toBe('initials');
+  s = flowEvent(s, { type: 'tick', dt: 0.1 });
+  expect(s.stage).toBe('score');
+  s = flowEvent(s, { type: 'tick', dt: RESULTS_SECONDS });
+  expect(s.phase).toBe('lobby');
+});
+
+test('start during the replay skips only the replay: into initials when qualifying, else the score', () => {
+  let q = flowEvent(playing(), { type: 'world-over', qualifies: true });
+  q = flowEvent(q, { type: 'tick', dt: 4 });
+  q = flowEvent(q, { type: 'start' });
+  expect(q.phase).toBe('results');
+  expect(q.stage).toBe('initials');
+  let n = flowEvent(playing(), { type: 'world-over', qualifies: false });
+  n = flowEvent(n, { type: 'start' });
+  expect(n.stage).toBe('score');
+  n = flowEvent(n, { type: 'tick', dt: 1 });
+  n = flowEvent(n, { type: 'start' });
+  expect(n.phase).toBe('lobby');
+});
+
+test('initials-done outside the initials stage changes nothing; stage is null outside results', () => {
+  let s = flowEvent(playing(), { type: 'world-over', qualifies: true });
+  expect(flowEvent(s, { type: 'initials-done' })).toEqual(s);
+  expect(initialFlow().stage).toBeNull();
+  expect(playing().stage).toBeNull();
+  s = flowEvent(s, { type: 'start' });
+  s = flowEvent(s, { type: 'initials-done' });
+  s = flowEvent(s, { type: 'start' });
+  expect(s.phase).toBe('lobby');
+  expect(s.stage).toBeNull();
 });
 
 test('losing the spotter mid-round keeps the round and flags it', () => {
@@ -81,7 +117,7 @@ test('start-solo mid-round is ignored, and the lobby is duo again', () => {
   let s = flowEvent(initialFlow(), { type: 'start-solo' });
   s = flowEvent(s, { type: 'tick', dt: 3 });
   expect(flowEvent(s, { type: 'start-solo' })).toEqual(s);
-  s = flowEvent(s, { type: 'world-over' });
+  s = flowEvent(s, { type: 'world-over', qualifies: false });
   s = flowEvent(s, { type: 'start' }); // skips the replay
   expect(s.phase).toBe('results');
   expect(s.mode).toBe('solo');

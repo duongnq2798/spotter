@@ -1,10 +1,11 @@
 import { isKeyMessage, keyChannelName, oneDeviceLink, RUNNER_KEYS } from '../../src/client/keyRelay';
 
 test('only the Runner keys are passed on', () => {
-  for (const k of ['Space', 'KeyB', 'KeyM', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
+  // Enter and Escape: entering initials after a round (Plan 4).
+  for (const k of ['Space', 'KeyB', 'KeyM', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'])
     expect(RUNNER_KEYS.has(k)).toBe(true);
   expect(RUNNER_KEYS.has('KeyQ')).toBe(false);
-  expect(RUNNER_KEYS.has('Enter')).toBe(false);
+  expect(RUNNER_KEYS.has('Tab')).toBe(false);
 });
 
 test('isKeyMessage accepts only well-formed key messages', () => {

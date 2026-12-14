@@ -26,7 +26,7 @@ test('a full short round: a spotter, a ping, the spotter drops and rejoins', asy
   await spotter.close();
   // A clean close is seen at once; a dropped socket only by the relay heartbeat, within 10 s.
   await expect(runner.getByTestId('spotter-lost')).toBeVisible({ timeout: 12_000 });
-  await expect(runner.getByText(/cores/i)).toBeVisible();
+  await expect(runner.getByText(/^Cores \d+$/)).toBeVisible();
   const again = await (await browser.newContext()).newPage();
   await again.goto(`/spotter.html?room=${code}`);
   await expect(again.getByTestId('spotter-map')).toBeVisible();

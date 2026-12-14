@@ -9,11 +9,11 @@ export default defineConfig({
   workers: 1,
   projects: [
     // `npm run dev`: Vite + the Node relay, as on a booth laptop.
-    { name: 'lan', testMatch: ['round.spec.ts', 'solo.spec.ts', 'attract.spec.ts'], use: { ...devices['Desktop Chrome'], baseURL: LAN } },
+    { name: 'lan', testMatch: ['round.spec.ts', 'solo.spec.ts', 'attract.spec.ts', 'leaderboard.spec.ts'], use: { ...devices['Desktop Chrome'], baseURL: LAN } },
     // `wrangler dev`: the hosted build served by the Worker, relay in a Durable Object.
     {
       name: 'hosted',
-      testMatch: ['round.spec.ts', 'hosted.spec.ts', 'solo.spec.ts', 'attract.spec.ts'],
+      testMatch: ['round.spec.ts', 'hosted.spec.ts', 'solo.spec.ts', 'attract.spec.ts', 'leaderboard.spec.ts'],
       grepInvert: /@lan/,
       use: { ...devices['Desktop Chrome'], baseURL: HOSTED },
     },

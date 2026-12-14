@@ -10,7 +10,6 @@ import {
   createLog,
   logStep,
   logTap,
-  REPLAY_SECONDS,
   replayTicksPerFrame,
   startReplay,
   type Replay,
@@ -27,6 +26,8 @@ import { createFixedStep } from '../loop';
 import { connectRelay, relayUrl, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
 import { keepCode } from '../liveness';
 import { isKeyMessage, keyChannelName, oneDeviceLink } from '../keyRelay';
+import { initialInitials, initialsEvent, initialsText, safeInitials, type InitialsInput, type InitialsState } from '../initials';
+import { BOARD_SHOW, createBoard, localBoardStorage, type BoardEntry, type BoardMode } from '../leaderboard';
 import { qrSvg } from '../qr';
 import { createSpeaker } from '../speech';
 import { renderRunner } from './render';
@@ -60,7 +61,38 @@ const ui = {
   replayBox: $('replay'),
   demoTag: $('demo-tag'),
   oneDevice: $('one-device') as HTMLAnchorElement,
+  initials: $('initials'),
+  initialsLetters: $('initials-letters'),
+  resultsBoard: $('results-board'),
+  resultsBoardTitle: $('results-board-title'),
+  lobbyBoardDuo: $('lobby-board-duo'),
+  lobbyBoardSolo: $('lobby-board-solo'),
 };
+
+/** Kept on this screen only; a blocked or broken localStorage leaves it in memory for the session. */
+const board = createBoard(
+  localBoardStorage(
+    (() => {
+      try {
+        return window.localStorage;
+      } catch {
+        return undefined;
+      }
+    })(),
+  ),
+);
+/** Initials being entered after a round that made the board, and the entry saved from them. */
+let entry: InitialsState | null = null;
+let saved: BoardEntry | null = null;
+const BOARD_TITLE: Record<BoardMode, string> = { duo: 'Pairs', solo: 'Solo with bot' };
+
+/** Staff reset: `?resetLeaderboard=1`, confirmed in a dialog; nothing in the lobby offers it. */
+if (params.get('resetLeaderboard') === '1') {
+  if (confirm('Clear the leaderboard on this screen?')) board.reset();
+  params.delete('resetLeaderboard');
+  const rest = params.toString();
+  history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}`);
+}
 
 let flow: FlowState = initialFlow();
 let world: World | null = null;
@@ -75,7 +107,7 @@ let log: RoundLog | null = null;
  */
 let attract: AttractState = initialAttract(1);
 let demo: { world: World; runner: RunnerBot; spotter: SpotterBot } | null = null;
-/** The end-of-round replay, played during the first REPLAY_SECONDS of results. */
+/** The end-of-round replay, played during the replay stage of results. */
 let replay: Replay | null = null;
 let roomCode = '';
 let codeAttempt = 0;
@@ -188,10 +220,76 @@ function sendSnap(): void {
 
 function applyFlow(e: FlowEvent): void {
   const prev = flow.phase;
+  const prevStage = flow.stage;
   flow = flowEvent(flow, e);
   if (flow.phase !== prev) enterPhase(flow.phase);
+  if (flow.stage !== prevStage) enterStage();
   updateOverlay();
 }
+
+function enterStage(): void {
+  entry = flow.stage === 'initials' ? initialInitials() : null;
+  if (flow.stage === 'score') {
+    ui.resultsBoard.dataset.testid = `board-${flow.mode}`;
+    renderBoard(ui.resultsBoard, flow.mode, saved);
+  }
+}
+
+/** One input while initials are being entered; the third confirm saves them. */
+function initialsInput(i: InitialsInput): void {
+  if (!entry || !world) return;
+  entry = initialsEvent(entry, i);
+  if (entry.done) {
+    saved = { initials: safeInitials(initialsText(entry)), score: world.score, mode: flow.mode, at: Date.now() };
+    board.add(saved);
+    applyFlow({ type: 'initials-done' });
+  }
+  updateOverlay();
+}
+
+/** A mode's top BOARD_SHOW rows; a new entry ranked below them is shown after a gap. */
+function renderBoard(ol: HTMLElement, mode: BoardMode, highlight: BoardEntry | null): void {
+  const list = board.entries(mode);
+  ol.replaceChildren();
+  if (list.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'No scores yet';
+    ol.append(li);
+    return;
+  }
+  const row = (e: BoardEntry, rank: number) => {
+    const li = document.createElement('li');
+    if (e === highlight || (highlight && e.at === highlight.at && e.initials === highlight.initials && e.score === highlight.score)) {
+      li.className = 'new';
+      li.dataset.testid = 'board-new';
+    }
+    const r = document.createElement('span');
+    r.className = 'rank';
+    r.textContent = `${rank + 1}.`;
+    const name = document.createElement('span');
+    name.textContent = e.initials;
+    const score = document.createElement('span');
+    score.textContent = String(e.score);
+    li.append(r, name, score);
+    ol.append(li);
+  };
+  list.slice(0, BOARD_SHOW).forEach(row);
+  const at = highlight ? list.findIndex(e => e.at === highlight.at && e.initials === highlight.initials && e.score === highlight.score) : -1;
+  if (at >= BOARD_SHOW) {
+    const gap = document.createElement('li');
+    gap.className = 'gap';
+    gap.textContent = '…';
+    ol.append(gap);
+    row(list[at], at);
+  }
+}
+
+function renderLobbyBoards(): void {
+  renderBoard(ui.lobbyBoardDuo, 'duo', null);
+  renderBoard(ui.lobbyBoardSolo, 'solo', null);
+}
+renderLobbyBoards();
 
 function enterPhase(phase: Phase): void {
   if (phase === 'countdown') {
@@ -209,6 +307,8 @@ function enterPhase(phase: Phase): void {
     bot = null;
     log = null;
     replay = null;
+    saved = null;
+    renderLobbyBoards();
   }
   if (phase === 'results') {
     replay = log ? startReplay(log) : null;
@@ -229,9 +329,9 @@ function onCallout(word: Callout): void {
   if (flow.mode === 'solo' && flow.phase === 'playing') speaker.say(word);
 }
 
-/** The first REPLAY_SECONDS of results show the replay; the score panel comes after. */
+/** The replay stage of results shows the replay; initials and the score panel come after. */
 function replaying(): boolean {
-  return flow.phase === 'results' && flow.phaseTime < REPLAY_SECONDS && replay !== null;
+  return flow.stage === 'replay' && replay !== null;
 }
 
 function newDemo(seed: number): NonNullable<typeof demo> {
@@ -275,7 +375,7 @@ function tick(): void {
     const input = readKeyboard(keys);
     stepWorld(world, input, TICK);
     if (log) logStep(log, input);
-    if (world.over) applyFlow({ type: 'world-over' });
+    if (world.over) applyFlow({ type: 'world-over', qualifies: board.qualifies(flow.mode, world.score) });
   }
   if (replaying() && replay && log) advanceReplay(replay, log, replayTicksPerFrame(log, TICK));
   if ((flow.phase === 'countdown' || flow.phase === 'playing') && ++tickCount % 3 === 0) sendSnap();
@@ -293,7 +393,16 @@ function updateOverlay(): void {
   ui.countdown.hidden = p !== 'countdown';
   ui.hud.hidden = p !== 'countdown' && p !== 'playing';
   ui.cornerCode.hidden = p === 'lobby';
-  ui.results.hidden = p !== 'results' || replaying();
+  ui.results.hidden = flow.stage !== 'score';
+  ui.initials.hidden = flow.stage !== 'initials';
+  if (entry) {
+    const spans = ui.initialsLetters.children;
+    const text = initialsText(entry);
+    for (let i = 0; i < 3; i++) {
+      setText(spans[i] as HTMLElement, text[i]);
+      spans[i].classList.toggle('at', i === entry.pos);
+    }
+  }
   ui.replayBox.hidden = !replaying();
   const unreachable = relayStatus === 'unreachable';
   ui.banner.hidden = !(flow.spotterLost || (unreachable && p !== 'lobby'));
@@ -315,6 +424,7 @@ function updateOverlay(): void {
     if (p === 'results') {
       setText(ui.resultsReason, world.over === 'lives' ? 'Out of lives' : 'Time is up');
       setText(ui.resultsScore, `Score ${world.score}`);
+      setText(ui.resultsBoardTitle, BOARD_TITLE[flow.mode]);
     }
   }
 }
@@ -338,6 +448,18 @@ function pressKey(code: string, repeat: boolean): boolean {
   if (demo) {
     demo = null;
     updateOverlay();
+  }
+  if (flow.stage === 'initials') {
+    const input: InitialsInput | null =
+      code === 'ArrowUp' || code === 'KeyW' ? 'up'
+      : code === 'ArrowDown' || code === 'KeyS' ? 'down'
+      : code === 'ArrowLeft' || code === 'KeyA' ? 'left'
+      : code === 'ArrowRight' || code === 'KeyD' ? 'right'
+      : (code === 'Space' || code === 'Enter') && !repeat ? 'confirm'
+      : null;
+    if (input) initialsInput(input);
+    else if (code === 'Escape' && !repeat) applyFlow({ type: 'initials-done' });
+    return input !== null || code === 'Space' || code === 'Escape' || code === 'Enter';
   }
   if (code === 'Space') {
     if (!repeat) applyFlow({ type: 'start' });
