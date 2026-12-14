@@ -41,6 +41,7 @@
       #lobby-status { font-size: clamp(20px, 4.5vh, 60px); font-weight: 700; color: var(--dim); }
       #lobby-status.ready { color: var(--core); }
       #lobby-status.warn { color: var(--danger); }
+      .help a { color: var(--go); }
       .help { font-size: clamp(14px, 2.4vh, 30px); color: var(--dim); max-width: 60ch; }
       #countdown {
         position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -93,6 +94,7 @@
       </div>
       <div id="lobby-status">Waiting for the Spotter…</div>
       <div class="help solo">No phone? Press B to play with a bot Spotter · M mutes its voice</div>
+      <div class="help">Two players, one computer? <a id="one-device" data-testid="one-device-link" target="_blank" rel="noopener">Open the Spotter view in a new window</a></div>
       <div class="help">
         Runner: move with WASD or the arrow keys. You only see a small circle of light.<br />
         Spotter: you see everything. Shout, and tap the map: on a sentry for danger, anywhere else for go.

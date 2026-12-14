@@ -72,3 +72,16 @@ Why that is slow: from this café Wi-Fi, opening a TCP connection to Cloudflare'
 With the owner's approval, the build at commit `72df42e` was deployed to the same URL (version `8c7d4493`). The live Spotter script contains the new lobby text. The same two-headless-page check as in section 3 (laptop, café Wi-Fi, not a phone): paired over the internet, 10/10 taps arrived as pings, tap to ping 223-247 ms, median 233 ms (section 3: median 229 ms).
 
 Not checked yet: whether an idle lobby now hibernates on Cloudflare (the local `wrangler dev` does not hibernate). To see it, open a lobby, leave it for 30 minutes, and look at the Durable Objects duration graph in the Cloudflare dashboard.
+
+## 6. Bot Spotter and bot Runner, headless (2026-12-15, Claude Code, automated)
+
+Plan 3 added a bot Spotter (solo mode) and a bot Runner (attract demo). The test `tests/sim/listening.test.ts` plays full 90-second rounds in the simulation only, no browser, seeds 1–12. The bot Runner sees only what the Runner's screen shows: its own position, the pings, and what is inside the light circle.
+
+| | Cores per round | Mean |
+|---|---|---|
+| Bot Runner with the bot Spotter | 8, 1, 10, 8, 9, 10, 11, 14, 17, 3, 4, 11 | 8.83 |
+| Bot Runner alone | 0, 4, 3, 4, 2, 1, 1, 1, 0, 0, 0, 2 | 1.50 |
+
+The test fails if the mean with the Spotter drops below twice the mean without, or less than 4 cores above it, so a change that lets the Runner do well without listening is caught (the design's Anti-goal 2). These are bots, not people: they say nothing about whether the game is fun or how a person following the pings would score.
+
+Not done yet: a person playing a solo round with the voice on (Plan 3 Task 10).

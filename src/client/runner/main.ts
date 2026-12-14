@@ -57,6 +57,7 @@ const ui = {
   resultsScore: $('results-score'),
   replayBox: $('replay'),
   demoTag: $('demo-tag'),
+  oneDevice: $('one-device') as HTMLAnchorElement,
 };
 
 let flow: FlowState = initialFlow();
@@ -106,6 +107,7 @@ function joinRoom(): void {
   const link = spotterLink(location.origin, import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined, roomCode);
   ui.code.textContent = roomCode;
   ui.link.textContent = link;
+  ui.oneDevice.href = link;
   ui.qr.innerHTML = qrSvg(link);
   ui.cornerCode.textContent = `Room ${roomCode}`;
   connectHost();

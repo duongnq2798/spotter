@@ -6,7 +6,7 @@
 
 Spotter is a 90-second, two-player mini game made for an esports booth. The Runner stands at the big screen and sees only a small circle of light around their character. The Spotter opens a link (or types a 4-character room code) on their own phone and sees the whole arena: the patrolling sentries with their lines of sight, and the cores to collect. The Spotter cannot move anything. They can only shout, and tap the map to drop pings on the Runner's screen.
 
-Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress: two people can play it on one network or online, and the phone joins by scanning a QR code. A solo mode with a bot Spotter, sound and a leaderboard are planned, not built yet.
+Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress: two people can play it on one network or online, and the phone joins by scanning a QR code; one person can play alone with a bot Spotter. Sound effects, gamepad support and a leaderboard are planned, not built yet.
 
 ## Play it on one computer and a phone
 
@@ -22,9 +22,17 @@ npm run dev
 3. When the big screen says "Spotter connected", the Runner presses **Space**. Move with **WASD** or the **arrow keys**.
 4. The Spotter shouts and taps the map: tap a sentry for "danger", the floor for "go".
 
-No phone? Open the Spotter link in a second browser window on the same computer.
+## No second player, or no phone
 
-Debug options for the big screen: `?seed=N` fixes the arena, `?roundSeconds=N` shortens the round, `?debug=1` exposes `window.__spotter`.
+- **Solo:** in the lobby, press **B** to play with a bot Spotter. It sees the whole map, drops pings by the same rules as a person (at most 3, each fading after 3 s) and calls out "Left", "Right", "Up", "Down", "Wait!" and "Go" with the browser's built-in voice. **M** mutes it. Solo works even when the relay cannot be reached. A phone that joins during a solo round only watches.
+- **Two players, one computer:** click "Open the Spotter view in a new window" in the lobby and put that window on a second screen (or side by side).
+
+## After the round, and when nobody is playing
+
+- **Replay:** every round ends with a 10-second replay of the whole map, fully lit: the Runner's path, the sentries and every ping, so everyone sees what the Spotter saw. **Space** skips to the score.
+- **Attract mode:** a lobby left alone for 20 seconds with no Spotter plays a silent demo round by itself (both players are bots) under the QR code. Any key or a phone joining stops it. The demo sends nothing over the network.
+
+Debug options for the big screen: `?seed=N` fixes the arena, `?roundSeconds=N` shortens the round, `?attractAfter=N` starts the demo after N seconds, `?debug=1` exposes `window.__spotter`.
 
 ## The hosted version (Cloudflare)
 

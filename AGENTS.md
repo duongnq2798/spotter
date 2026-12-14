@@ -26,7 +26,7 @@ Round 90 s; 3 lives; at most 3 live pings, each fades after 3 s; tap on a sentry
 
 | Path | What |
 |---|---|
-| `src/sim/` | deterministic game rules: random, geometry, arenas, world, pings |
+| `src/sim/` | deterministic game rules: random, geometry, arenas, world, pings; navigation grid, bot Spotter, bot Runner, round log and replay |
 | `src/net/` | message protocol, validation, snapshots, room codes |
 | `src/client/` | browser pages: Runner (big screen) and Spotter (phone) |
 | `server/` | relay: transport-free relay core and room logic, and the Node WebSocket host |

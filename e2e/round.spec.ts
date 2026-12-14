@@ -71,3 +71,12 @@ test('the lobby shows a QR code for the Spotter link', async ({ page }) => {
   const box = (await qr.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(0.3 * page.viewportSize()!.height);
 });
+
+test('the lobby offers the Spotter view in a new window, for two players on one computer', async ({ page }) => {
+  await page.goto('/');
+  const link = (await page.getByTestId('spotter-link').textContent())!.trim();
+  const a = page.getByTestId('one-device-link');
+  await expect(a).toBeVisible();
+  await expect(a).toHaveAttribute('href', link);
+  await expect(a).toHaveAttribute('target', '_blank');
+});
