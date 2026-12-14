@@ -1,4 +1,4 @@
-import { connectRelay, relayUrl, type RelayStatus } from '../../src/client/net';
+import { connectRelay, MAX_RETRY_MS, relayUrl, retryDelay, type RelayStatus } from '../../src/client/net';
 
 const page = (protocol: string, host: string) => ({ protocol, host, hostname: host.split(':')[0] });
 
@@ -62,11 +62,14 @@ beforeEach(() => {
   FakeSocket.all = [];
   vi.useFakeTimers();
   vi.stubGlobal('WebSocket', FakeSocket);
+  // No jitter in these tests: every wait is exactly the base delay.
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
 });
 
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 test('connectRelay opens the relay URL with the room code and sends join on open', () => {
@@ -79,9 +82,9 @@ test('connectRelay opens the relay URL with the room code and sends join on open
 test('three failed attempts in a row report unreachable; the next answer reports open', () => {
   const statuses: RelayStatus[] = [];
   connectRelay('ws://h:8787', join, () => {}, s => statuses.push(s));
-  for (let i = 0; i < 3; i++) {
+  for (let i = 1; i <= 3; i++) {
     last().drop();
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(retryDelay(i));
   }
   expect(statuses).toEqual(['connecting', 'unreachable']);
   last().open();
@@ -119,9 +122,9 @@ test('the ping timer stops when the socket closes', () => {
 test('a socket the relay never answers is given up after 5 s and counts as a failed attempt', () => {
   const statuses: RelayStatus[] = [];
   connectRelay('ws://h:8787', join, () => {}, s => statuses.push(s));
-  for (let i = 0; i < 3; i++) {
+  for (let i = 1; i <= 3; i++) {
     vi.advanceTimersByTime(5000);
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(retryDelay(i));
   }
   expect(FakeSocket.all).toHaveLength(4);
   expect(statuses).toEqual(['connecting', 'unreachable']);
@@ -135,4 +138,39 @@ test('existing callers without onStatus keep working', () => {
   last().open();
   last().receive(JSON.stringify({ type: 'joined', role: 'spotter' }));
   expect(got).toEqual([{ type: 'joined', role: 'spotter' }]);
+});
+
+test('retryDelay doubles from the base up to a cap of 15 s, with up to 25% jitter either way', () => {
+  expect(MAX_RETRY_MS).toBe(15_000);
+  expect([1, 2, 3, 4, 5, 6].map(n => retryDelay(n, 1000, () => 0.5))).toEqual([1000, 2000, 4000, 8000, 15000, 15000]);
+  expect(retryDelay(2, 2000, () => 0.5)).toBe(4000);
+  expect(retryDelay(1, 1000, () => 0)).toBe(750);
+  expect(retryDelay(1, 1000, () => 1)).toBe(1250);
+});
+
+test('after failed attempts connectRelay waits longer before each retry', () => {
+  connectRelay('ws://h:8787', join, () => {});
+  last().drop();
+  vi.advanceTimersByTime(999);
+  expect(FakeSocket.all).toHaveLength(1);
+  vi.advanceTimersByTime(1);
+  expect(FakeSocket.all).toHaveLength(2);
+  last().drop();
+  vi.advanceTimersByTime(1999);
+  expect(FakeSocket.all).toHaveLength(2);
+  vi.advanceTimersByTime(1);
+  expect(FakeSocket.all).toHaveLength(3);
+});
+
+test('a link that was answered and then dropped is retried after 1 s again', () => {
+  connectRelay('ws://h:8787', join, () => {});
+  last().drop();
+  vi.advanceTimersByTime(retryDelay(1));
+  last().drop();
+  vi.advanceTimersByTime(retryDelay(2));
+  last().open();
+  last().receive(JSON.stringify({ type: 'joined', role: 'spotter' }));
+  last().drop();
+  vi.advanceTimersByTime(1000);
+  expect(FakeSocket.all).toHaveLength(4);
 });

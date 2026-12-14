@@ -6,7 +6,7 @@ import { buildRound, type RoundSetup } from '../../sim/round';
 import { fitCanvas } from '../draw';
 import { fitArena, screenToWorld, type Fit, type Insets } from '../fit';
 import { shouldReconnect } from '../liveness';
-import { connectRelay, relayUrl, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
+import { connectRelay, relayUrl, retryDelay, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
 import { landscapeHint } from '../orientation';
 import { keepAwake } from '../wake';
 import { LOCAL_RING_SECONDS, renderSpotter, type LocalRing } from './render';
@@ -31,6 +31,8 @@ let room = '';
 let conn: RelayConnection | null = null;
 let relayStatus: RelayStatus = 'connecting';
 let rejoinTimer: ReturnType<typeof setTimeout> | undefined;
+/** Rejoins in a row without being let in; each waits longer (2 s, 4 s, 8 s, then 15 s), so an open page stays cheap. */
+let rejoins = 0;
 let setup: RoundSetup | null = null;
 let phase: Phase | null = null;
 let snap: Snapshot | null = null;
@@ -86,7 +88,7 @@ function rejoinLater(): void {
   conn?.close();
   conn = null;
   clearTimeout(rejoinTimer);
-  rejoinTimer = setTimeout(connect, REJOIN_MS);
+  rejoinTimer = setTimeout(connect, retryDelay(++rejoins, REJOIN_MS));
 }
 
 /** Joined and waiting: says the phone is connected and who starts the round. */
@@ -109,6 +111,7 @@ function onMessage(m: AnyMsg): void {
   lastMessageAt = performance.now() / 1000;
   switch (m.type) {
     case 'joined':
+      rejoins = 0;
       phase = null;
       showMap(false);
       setStatus(LOBBY_TEXT);
@@ -116,7 +119,7 @@ function onMessage(m: AnyMsg): void {
     case 'error':
       if (m.reason === 'room-full') {
         // Usually another phone is playing; sometimes it is this phone's own old connection that the relay has not
-        // dropped yet (it does within about 10 s). Either way, keep asking quietly.
+        // dropped yet (on LAN within about 10 s; hosted, as soon as it has missed two keepalives). Keep asking quietly.
         showMap(false);
         setStatus('Room full: another phone is the Spotter. Trying again…');
         rejoinLater();

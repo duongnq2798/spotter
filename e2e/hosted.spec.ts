@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type WebSocketRoute } from '@playwright/test';
 import WebSocket from 'ws';
 
 // Runs only in the "hosted" project, against `wrangler dev` (the Worker and the room Durable Object, locally).
@@ -73,4 +73,31 @@ test('in the lobby, a new phone replaces one that went silent without waiting', 
   await phone.goto(`/spotter.html?room=${code}`);
   await expect(phone.getByTestId('spotter-status')).toHaveText('Connected — waiting for the Runner to press Space', { timeout: 3_000 });
   ws.terminate();
+});
+
+test('a Runner whose link blips mid-round keeps its room code and gets its Spotter back', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const runner = await (await browser.newContext()).newPage();
+  let first: WebSocketRoute | null = null;
+  await runner.routeWebSocket(/\/ws/, ws => {
+    const server = ws.connectToServer();
+    if (first) return;
+    first = ws;
+    // With close handlers set, Playwright no longer passes a close from one side to the other.
+    ws.onClose(() => {});
+    server.onClose(() => {});
+  });
+  await runner.goto('/?roundSeconds=60');
+  const code = (await runner.getByTestId('room-code').textContent())!.trim();
+  const phone = await (await browser.newContext()).newPage();
+  await phone.goto(`/spotter.html?room=${code}`);
+  await expect(runner.getByText('Spotter connected')).toBeVisible();
+  await runner.keyboard.press('Space');
+  const playing = 'Tap a sentry = danger · tap the floor = go';
+  await expect(phone.getByTestId('spotter-status')).toHaveText(playing, { timeout: 10_000 });
+  // Only the page's side closes: the relay still holds the old host socket, as after a Wi-Fi blip.
+  await first!.close();
+  await expect(phone.getByTestId('spotter-status')).not.toHaveText(playing, { timeout: 15_000 });
+  await expect(phone.getByTestId('spotter-status')).toHaveText(playing, { timeout: 45_000 });
+  await expect(runner.getByTestId('room-code')).toHaveText(code);
 });

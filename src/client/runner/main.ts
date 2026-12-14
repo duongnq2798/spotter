@@ -11,6 +11,7 @@ import { readKeyboard } from '../input';
 import { spotterLink } from '../link';
 import { createFixedStep } from '../loop';
 import { connectRelay, relayUrl, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
+import { keepCode } from '../liveness';
 import { qrSvg } from '../qr';
 import { renderRunner } from './render';
 
@@ -44,11 +45,17 @@ let seed = seedParam ?? 0;
 let tickCount = 0;
 let roomCode = '';
 let codeAttempt = 0;
+/** The code the relay last let this tab hold, and since when a rejoin with it has been refused. */
+let heldCode: string | null = null;
+let refusedSince: number | null = null;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let conn: RelayConnection | null = null;
 let relayStatus: RelayStatus = 'connecting';
 const keys = new Set<string>();
 const fixed = createFixedStep(TICK, 0.25);
 const url = relayUrl(location, import.meta.env.VITE_RELAY_URL as string | undefined);
+/** Wait between asks for this tab's own code while the relay still holds the old connection. */
+const ROOM_RETRY_MS = 2000;
 const SPOTTER_LOST_TEXT = 'Spotter disconnected — open the link again';
 
 function intParam(name: string): number | null {
@@ -63,27 +70,55 @@ function positiveParam(name: string): number | null {
 
 /** Picks a room code and joins the relay as host; a taken code makes a new one. */
 function joinRoom(): void {
-  conn?.close();
   roomCode = makeRoomCode(createRng(Date.now() + codeAttempt++));
   const link = spotterLink(location.origin, import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined, roomCode);
   ui.code.textContent = roomCode;
   ui.link.textContent = link;
   ui.qr.innerHTML = qrSvg(link);
   ui.cornerCode.textContent = `Room ${roomCode}`;
+  connectHost();
+}
+
+/** Joins the relay as host with the current code. */
+function connectHost(): void {
+  clearTimeout(retryTimer);
+  conn?.close();
   conn = connectRelay(url, { type: 'join', room: roomCode, role: 'host' }, onMessage, s => {
     relayStatus = s;
     updateOverlay();
   });
 }
 
+/**
+ * Our own code refused: after a network blip the relay may still hold this tab's old connection, so ask for the
+ * same code again for a while (the Spotter's link stays valid). A code that was never ours is simply replaced.
+ */
+function onRoomTaken(): void {
+  const now = Date.now();
+  if (heldCode === roomCode) {
+    refusedSince ??= now;
+    if (keepCode(refusedSince, now)) {
+      conn?.close();
+      conn = null;
+      retryTimer = setTimeout(connectHost, ROOM_RETRY_MS);
+      return;
+    }
+  }
+  heldCode = null;
+  refusedSince = null;
+  joinRoom();
+}
+
 function onMessage(m: AnyMsg): void {
   switch (m.type) {
     case 'joined':
+      heldCode = roomCode;
+      refusedSince = null;
       // A fresh (or re-made) room never has a spotter in it yet.
       if (flow.spotterConnected) applyFlow({ type: 'spotter', connected: false });
       break;
     case 'error':
-      if (m.reason === 'room-taken') joinRoom();
+      if (m.reason === 'room-taken') onRoomTaken();
       break;
     case 'peer':
       if (m.role !== 'spotter') break;

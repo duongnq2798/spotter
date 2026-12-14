@@ -6,7 +6,7 @@
 
 Spotter is a 90-second, two-player mini game made for an esports booth. The Runner stands at the big screen and sees only a small circle of light around their character. The Spotter opens a link (or types a 4-character room code) on their own phone and sees the whole arena: the patrolling sentries with their lines of sight, and the cores to collect. The Spotter cannot move anything. They can only shout, and tap the map to drop pings on the Runner's screen.
 
-Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress: this is the one-machine prototype. Joining by QR code, a hosted version, a solo mode with a bot Spotter, sound and a leaderboard are planned, not built yet.
+Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress: two people can play it on one network or online, and the phone joins by scanning a QR code. A solo mode with a bot Spotter, sound and a leaderboard are planned, not built yet.
 
 ## Play it on one computer and a phone
 
@@ -36,7 +36,7 @@ Run it locally (no Cloudflare account needed):
 npm run hosted   # builds with the relay on the same host, then runs wrangler dev on http://127.0.0.1:8788
 ```
 
-To put your own copy online you need your own Cloudflare account: `npx wrangler login`, then `npm run build:hosted && npx wrangler deploy`. It fits the free plan.
+To put your own copy online you need your own Cloudflare account: `npx wrangler login`, then `npm run build:hosted && npx wrangler deploy`. It runs on the Workers Free plan; a quiet lobby uses no timer, so pages left open cost little, but the free daily limits have not been measured under real booth traffic.
 
 ## Checks
 

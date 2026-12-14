@@ -31,14 +31,25 @@ export function relayUrl(loc: PageLocation, fromEnv?: string): string {
 export const UNREACHABLE_TEXT = "Can't reach the game server — retrying…";
 
 const RETRY_MS = 1000;
+/** Longest wait between retries. Every retry is a request to the relay, so a page left open must not hammer it. */
+export const MAX_RETRY_MS = 15_000;
 export const UNREACHABLE_AFTER = 3;
 export const KEEPALIVE_MS = 4000;
 /** An attempt the relay has not answered by then (a socket stuck connecting) is given up and counts as failed. */
 const ANSWER_TIMEOUT_MS = 5000;
 
 /**
- * Opens a WebSocket to `<url>?room=<code>` and sends `join` on every (re)connect. After a drop it retries every
- * second. Only messages that pass `parseMessage` reach `on`; the keepalive reply `pong` never does. While open it
+ * Wait before retry number `attempt` (1, 2, 3 …): `baseMs`, then doubling, capped at MAX_RETRY_MS, and spread by up
+ * to 25% either way so pages that lost the relay together do not all come back in the same instant.
+ */
+export function retryDelay(attempt: number, baseMs = RETRY_MS, rand: () => number = Math.random): number {
+  const plain = Math.min(MAX_RETRY_MS, baseMs * 2 ** Math.max(0, attempt - 1));
+  return Math.round(plain * (0.75 + 0.5 * rand()));
+}
+
+/**
+ * Opens a WebSocket to `<url>?room=<code>` and sends `join` on every (re)connect. After a drop it retries after
+ * a second, then waits longer after each attempt the relay did not answer (`retryDelay`). Only messages that pass `parseMessage` reach `on`; the keepalive reply `pong` never does. While open it
  * sends the text `ping` every KEEPALIVE_MS so a dead link is noticed by the relay. An attempt counts as a success
  * once the relay answers with any message (it always answers `join`); a socket that closes or stays silent before
  * that counts as a failure. Sends while disconnected are dropped.
@@ -97,7 +108,7 @@ export function connectRelay(
       if (closed) return;
       if (!answered && ++failures >= UNREACHABLE_AFTER) report('unreachable');
       else if (status !== 'unreachable') report('connecting');
-      retry = setTimeout(open, RETRY_MS);
+      retry = setTimeout(open, retryDelay(failures));
     };
   };
   open();
