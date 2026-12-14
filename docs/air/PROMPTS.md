@@ -146,3 +146,14 @@ Two findings:
 2. In portrait, the wide map fills only about half the phone screen. Left for Plan 2.
 
 Claude Code then did Task 10 (`0cd0e95`): the dev command, the end-to-end test and the IDE run configurations. Suite: 70 unit tests and 3 end-to-end tests.
+
+**Final review of Plan 1 (2026-12-14).** A fresh reviewer (a Claude subagent started from Claude Code) read the whole branch and returned "With fixes": no Critical issues, 2 Important. Claude Code fixed them, along with five Minor issues it re-graded by their effect on players (`0fca77d`, `c24519b`):
+- **Relay heartbeat.** A phone that locks or loses Wi-Fi is noticed within 10 s.
+- **Spotter reconnect.** The Spotter page joins again when a round goes quiet, and keeps retrying after "Room full".
+- **Rejoin test.** The end-to-end test now re-opens the Spotter mid-round.
+- **Cones cut off by walls.** Vision cones stop at walls, matching what the simulation counts as seen.
+- **Map clear of the bars.** The Spotter map no longer sits under the top and bottom bars.
+- **One-process dev command.** `npm run dev` now runs in a single process, so stopping it frees both ports.
+- **Doc fixes.** This file's header said Rider, and the README described features not built yet.
+
+Suite after the fixes: 76 unit tests and 3 end-to-end tests, and the build passes.
