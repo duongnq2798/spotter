@@ -66,3 +66,9 @@ Why that is slow: from this café Wi-Fi, opening a TCP connection to Cloudflare'
 
 **Changes from this test:**
 - Spotter page in the lobby now says "Connected — waiting for the Runner to press Space".
+
+## 5. Redeploy after the review fixes (2026-12-14, Claude Code, automated)
+
+With the owner's approval, the build at commit `72df42e` was deployed to the same URL (version `8c7d4493`). The live Spotter script contains the new lobby text. The same two-headless-page check as in section 3 (laptop, café Wi-Fi, not a phone): paired over the internet, 10/10 taps arrived as pings, tap to ping 223-247 ms, median 233 ms (section 3: median 229 ms).
+
+Not checked yet: whether an idle lobby now hibernates on Cloudflare (the local `wrangler dev` does not hibernate). To see it, open a lobby, leave it for 30 minutes, and look at the Durable Objects duration graph in the Cloudflare dashboard.
