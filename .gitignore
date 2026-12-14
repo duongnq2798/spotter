@@ -10,3 +10,4 @@ playwright-report/
 .idea/usage.statistics.xml
 .idea/shelf/
 .claude/
+.wrangler/

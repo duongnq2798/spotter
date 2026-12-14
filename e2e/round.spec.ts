@@ -49,12 +49,12 @@ test('a second spotter on the same code sees room full', async ({ browser }) => 
   await expect(first.getByTestId('spotter-status')).not.toHaveText(/Room full/);
 });
 
-test('the Spotter link on the Runner page uses the LAN address the dev command found', async ({ page }) => {
+test('the Spotter link on the Runner page uses the LAN address the dev command found @lan', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('spotter-link')).not.toContainText('localhost');
 });
 
-test('the Spotter page says it cannot reach the server when the relay is down', async ({ page }) => {
+test('the Spotter page says it cannot reach the server when the relay is down @lan', async ({ page }) => {
   await page.routeWebSocket(/:8787/, ws => ws.close());
   await page.goto('/spotter.html?room=ABCD');
   await expect(page.getByTestId('spotter-status')).toHaveText(/can't reach the game server/i, { timeout: 6000 });
