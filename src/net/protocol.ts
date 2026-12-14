@@ -43,9 +43,16 @@ function isSnapshot(v: unknown): v is Snapshot {
     isList(v.p, MAX_PINGS, x => isIntTuple(x, 4) && ((x as number[])[2] === 0 || (x as number[])[2] === 1));
 }
 
+const encoder = new TextEncoder();
+
+/** Size of a text frame on the wire: UTF-8 bytes, not UTF-16 units (an 'é' is 2 bytes, an emoji 4). */
+export function utf8Length(text: string): number {
+  return encoder.encode(text).length;
+}
+
 /** Parses one message from the wire. Returns null for anything that is not exactly a known message. */
 export function parseMessage(raw: string): AnyMsg | null {
-  if (typeof raw !== 'string' || raw.length > MAX_MESSAGE_BYTES) return null;
+  if (typeof raw !== 'string' || raw.length > MAX_MESSAGE_BYTES || utf8Length(raw) > MAX_MESSAGE_BYTES) return null;
   let v: unknown;
   try {
     v = JSON.parse(raw);

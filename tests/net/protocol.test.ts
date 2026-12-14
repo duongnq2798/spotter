@@ -4,7 +4,7 @@ import { createWorld, stepWorld } from '../../src/sim/world';
 import { addPing } from '../../src/sim/pings';
 import { TICK } from '../../src/sim/constants';
 import { isRoomCode, makeRoomCode } from '../../src/net/roomCode';
-import { parseMessage } from '../../src/net/protocol';
+import { parseMessage, utf8Length } from '../../src/net/protocol';
 import { toSnapshot } from '../../src/net/snapshot';
 
 test('room codes use only the alphabet and are 4 long', () => {
@@ -42,4 +42,10 @@ test('a full snapshot is small and integer-only', () => {
   expect(s.sn).toHaveLength(w.sentries.length);
   expect(s.c).toHaveLength(3);
   expect(s.p).toHaveLength(3);
+});
+
+test('utf8Length counts bytes, not UTF-16 units', () => {
+  expect(utf8Length('a')).toBe(1);
+  expect(utf8Length('é')).toBe(2);
+  expect(utf8Length('😀')).toBe(4);
 });

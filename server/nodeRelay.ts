@@ -1,10 +1,7 @@
 import { WebSocketServer, type WebSocket } from 'ws';
-import { MAX_MESSAGE_BYTES, parseMessage, type RelayMsg, type Role } from '../src/net/protocol';
-import { RoomRegistry, type ConnId, type Outbox } from './rooms';
-
-/** Which message types each role may send once joined; everything else is a bad message. */
-const ALLOWED: Record<Role, readonly string[]> = { host: ['round', 'snap'], spotter: ['tap'] };
-const BAD: RelayMsg = { type: 'error', reason: 'bad-message' };
+import { MAX_MESSAGE_BYTES } from '../src/net/protocol';
+import { createRelayCore } from './relayCore';
+import type { ConnId } from './rooms';
 
 export interface Relay {
   port: number;
@@ -17,18 +14,17 @@ export interface Relay {
  */
 export const HEARTBEAT_MS = 5000;
 
-/** Starts the WebSocket relay. Port 0 picks a free port; the chosen port is returned. */
+/** Starts the Node WebSocket relay around the shared relay core. Port 0 picks a free port; the chosen port is returned. */
 export function startRelay(opts: { port: number; heartbeatMs?: number }): Promise<Relay> {
-  const registry = new RoomRegistry();
   const sockets = new Map<ConnId, WebSocket>();
+  const core = createRelayCore({
+    send: (to, text) => sockets.get(to)?.send(text),
+    close: id => sockets.get(id)?.terminate(),
+  });
   const alive = new WeakMap<WebSocket, boolean>();
   let nextId = 0;
   // Allow some slack over the message limit so an oversized message gets an error reply instead of a dropped socket.
   const wss = new WebSocketServer({ port: opts.port, maxPayload: MAX_MESSAGE_BYTES * 4 });
-
-  const deliver = (out: Outbox) => {
-    for (const { to, msg } of out) sockets.get(to)?.send(JSON.stringify(msg));
-  };
 
   wss.on('connection', ws => {
     const id = String(nextId++);
@@ -36,18 +32,12 @@ export function startRelay(opts: { port: number; heartbeatMs?: number }): Promis
     alive.set(ws, true);
     ws.on('pong', () => alive.set(ws, true));
     ws.on('message', (data, isBinary) => {
-      const raw = isBinary ? '' : data.toString();
-      const msg = parseMessage(raw);
-      const role = registry.roleOf(id);
-      if (!msg) return void ws.send(JSON.stringify(BAD));
-      if (msg.type === 'join') return deliver(registry.join(id, msg));
-      if (!role || !ALLOWED[role].includes(msg.type)) return void ws.send(JSON.stringify(BAD));
-      const peer = registry.peerOf(id);
-      if (peer) sockets.get(peer)?.send(raw);
+      const frame = Buffer.isBuffer(data) ? data : Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data);
+      core.message(id, isBinary ? new Uint8Array(frame) : frame.toString('utf8'), Date.now());
     });
     ws.on('close', () => {
       sockets.delete(id);
-      deliver(registry.leave(id));
+      core.closed(id);
     });
     ws.on('error', () => ws.terminate());
   });
