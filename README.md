@@ -2,6 +2,8 @@
 
 **One player runs blind. One player sees everything. Talk.**
 
+**Play it now:** https://spotter.maatonbase.workers.dev — open it on a computer, scan the QR code with a phone.
+
 Spotter is a 90-second, two-player mini game made for an esports booth. The Runner stands at the big screen and sees only a small circle of light around their character. The Spotter opens a link (or types a 4-character room code) on their own phone and sees the whole arena: the patrolling sentries with their lines of sight, and the cores to collect. The Spotter cannot move anything. They can only shout, and tap the map to drop pings on the Runner's screen.
 
 Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress: this is the one-machine prototype. Joining by QR code, a hosted version, a solo mode with a bot Spotter, sound and a leaderboard are planned, not built yet.

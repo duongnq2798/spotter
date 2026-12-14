@@ -41,3 +41,16 @@ Full 90-second rounds, seeds 1-3 (seed 1 = Switchback, seeds 2 and 3 = Atrium), 
 **Ping delay (tap to ping appearing in the Runner's world):** 313 taps, median 14 ms, 90th percentile 138 ms, max 465 ms. Measured on one laptop over loopback, with both pages in the same headless browser and Playwright's own overhead included. It is not a phone-over-Wi-Fi number; that still needs measuring on a real phone.
 
 **Still open for the human fun check:** a round with two people, whether they talk, whether it is fun, what confuses them. Possible tuning to look at then: how often a Runner is spotted (every bot round ran out of lives).
+
+## 3. First hosted check (2026-12-14, Claude Code, automated)
+
+The owner approved deploying. `npm run build:hosted && npx wrangler deploy` put the game at https://spotter.maatonbase.workers.dev (a new Worker on the owner's Cloudflare account; its first deployment).
+
+Claude Code then drove two headless Chromium pages on the owner's laptop against that public URL (not a phone, not a person):
+- The lobby showed a room code, the Spotter link on the public URL, and the QR code (an SVG).
+- The Spotter page opened from that link and paired with the big screen over the internet.
+- 10 taps during play all arrived as pings. Tap to ping on the big screen: 206-240 ms, median 229 ms.
+
+Why that is slow: from this café Wi-Fi, opening a TCP connection to Cloudflare's nearest edge (Hong Kong, `colo=HKG`) took about 210 ms by itself (`curl` connect time, 3 tries). A tap travels phone → Cloudflare → big screen, so most of the 229 ms is that network's round trip; on the same laptop over loopback the game added a median of 14 ms (bot rounds above). It has not been measured from a better network yet.
+
+**Still to do (owner):** scan the QR with a real phone on mobile data and play a round; say whether pings felt instant.
