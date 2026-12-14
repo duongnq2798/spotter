@@ -1,6 +1,8 @@
 import type { Phase } from '../net/protocol';
+import { REPLAY_SECONDS } from '../sim/replay';
 
 export const COUNTDOWN_SECONDS = 3;
+/** The score panel's time, after the REPLAY_SECONDS replay: results lasts both. */
 export const RESULTS_SECONDS = 8;
 
 export interface FlowState {
@@ -36,12 +38,13 @@ export function flowEvent(s: FlowState, e: FlowEvent): FlowState {
     case 'tick': {
       const t = { ...s, phaseTime: s.phaseTime + e.dt };
       if (t.phase === 'countdown' && t.phaseTime >= COUNTDOWN_SECONDS) return enter(t, 'playing');
-      if (t.phase === 'results' && t.phaseTime >= RESULTS_SECONDS) return enter(t, 'lobby');
+      if (t.phase === 'results' && t.phaseTime >= REPLAY_SECONDS + RESULTS_SECONDS) return enter(t, 'lobby');
       return t;
     }
     case 'start':
       if (s.phase === 'lobby' && s.spotterConnected) return enter({ ...s, mode: 'duo' }, 'countdown');
-      if (s.phase === 'results') return enter(s, 'lobby');
+      // In results, the first start skips the replay to the score panel; the next one goes to the lobby.
+      if (s.phase === 'results') return s.phaseTime < REPLAY_SECONDS ? { ...s, phaseTime: REPLAY_SECONDS } : enter(s, 'lobby');
       return s;
     case 'start-solo':
       return s.phase === 'lobby' ? enter({ ...s, mode: 'solo' }, 'countdown') : s;

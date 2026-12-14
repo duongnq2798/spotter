@@ -58,6 +58,13 @@
         position: fixed; top: 2vh; left: 50%; transform: translateX(-50%); padding: 1.2vh 2.5vw; border-radius: 10px;
         background: var(--danger); color: #111; font-size: clamp(18px, 3.6vh, 48px); font-weight: 800; text-align: center;
       }
+      /* Sits in the strip the replay keeps free above the arena (10% of the height). */
+      #replay {
+        position: fixed; top: 0; left: 0; right: 0; height: 10vh; display: flex; align-items: center;
+        justify-content: center; gap: 3vw; pointer-events: none;
+      }
+      #replay-heading { margin: 0; font-size: clamp(20px, 5vh, 64px); font-weight: 800; color: var(--text); }
+      #replay .skip { font-size: clamp(14px, 2.4vh, 30px); color: var(--dim); }
       #results { background: rgba(5, 7, 12, 0.82); }
       #results-reason { font-size: clamp(28px, 7vh, 90px); font-weight: 800; }
       #results-score { font-size: clamp(48px, 16vh, 200px); font-weight: 800; color: var(--core); line-height: 1; }
@@ -98,6 +105,11 @@
     <div id="corner-code" hidden></div>
 
     <div id="banner" data-testid="spotter-lost" hidden>Spotter disconnected — open the link again</div>
+
+    <div id="replay" hidden>
+      <h2 id="replay-heading" data-testid="replay-heading">Replay — what your Spotter saw</h2>
+      <div class="skip">Space skips</div>
+    </div>
 
     <section id="results" class="panel" hidden>
       <div id="results-reason"></div>

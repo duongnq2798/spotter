@@ -1,4 +1,5 @@
-import { flowEvent, initialFlow, type FlowState } from '../../src/client/flow';
+import { flowEvent, initialFlow, RESULTS_SECONDS, type FlowState } from '../../src/client/flow';
+import { REPLAY_SECONDS } from '../../src/sim/replay';
 
 function playing(): FlowState {
   let s = initialFlow();
@@ -19,8 +20,35 @@ test('start needs a spotter, then countdown, playing, results, lobby', () => {
   expect(s.phase).toBe('playing');
   s = flowEvent(s, { type: 'world-over' });
   expect(s.phase).toBe('results');
-  s = flowEvent(s, { type: 'tick', dt: 8 });
+  s = flowEvent(s, { type: 'tick', dt: 18 });
   expect(s.phase).toBe('lobby');
+});
+
+test('results lasts the replay plus the score panel: 18 s', () => {
+  expect(REPLAY_SECONDS + RESULTS_SECONDS).toBe(18);
+  let s = flowEvent(playing(), { type: 'world-over' });
+  s = flowEvent(s, { type: 'tick', dt: 17.9 });
+  expect(s.phase).toBe('results');
+  s = flowEvent(s, { type: 'tick', dt: 0.1 });
+  expect(s.phase).toBe('lobby');
+});
+
+test('start during the replay skips to the score panel; start on the score panel goes to the lobby', () => {
+  let s = flowEvent(playing(), { type: 'world-over' });
+  s = flowEvent(s, { type: 'tick', dt: 4 });
+  s = flowEvent(s, { type: 'start' });
+  expect(s.phase).toBe('results');
+  expect(s.phaseTime).toBe(REPLAY_SECONDS);
+  s = flowEvent(s, { type: 'tick', dt: 1 });
+  expect(s.phase).toBe('results');
+  s = flowEvent(s, { type: 'start' });
+  expect(s.phase).toBe('lobby');
+});
+
+test('start exactly at the end of the replay goes to the lobby', () => {
+  let s = flowEvent(playing(), { type: 'world-over' });
+  s = flowEvent(s, { type: 'tick', dt: REPLAY_SECONDS });
+  expect(flowEvent(s, { type: 'start' }).phase).toBe('lobby');
 });
 
 test('losing the spotter mid-round keeps the round and flags it', () => {
@@ -54,6 +82,9 @@ test('start-solo mid-round is ignored, and the lobby is duo again', () => {
   s = flowEvent(s, { type: 'tick', dt: 3 });
   expect(flowEvent(s, { type: 'start-solo' })).toEqual(s);
   s = flowEvent(s, { type: 'world-over' });
+  s = flowEvent(s, { type: 'start' }); // skips the replay
+  expect(s.phase).toBe('results');
+  expect(s.mode).toBe('solo');
   s = flowEvent(s, { type: 'start' });
   expect(s.phase).toBe('lobby');
   expect(s.mode).toBe('duo');

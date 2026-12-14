@@ -5,7 +5,17 @@ import { LIVES, ROUND_SECONDS, TICK } from '../../sim/constants';
 import { addPing } from '../../sim/pings';
 import { createRng } from '../../sim/rng';
 import { buildRound } from '../../sim/round';
-import { createLog, logStep, logTap, type RoundLog } from '../../sim/replay';
+import {
+  advanceReplay,
+  createLog,
+  logStep,
+  logTap,
+  REPLAY_SECONDS,
+  replayTicksPerFrame,
+  startReplay,
+  type Replay,
+  type RoundLog,
+} from '../../sim/replay';
 import { createSpotterBot, spotterBotStep, type Callout, type SpotterBot } from '../../sim/spotterBot';
 import { createWorld, stepWorld, type World } from '../../sim/world';
 import { flowEvent, initialFlow, COUNTDOWN_SECONDS, type FlowEvent, type FlowState } from '../flow';
@@ -17,6 +27,7 @@ import { keepCode } from '../liveness';
 import { qrSvg } from '../qr';
 import { createSpeaker } from '../speech';
 import { renderRunner } from './render';
+import { renderReplay } from './replayRender';
 
 const params = new URLSearchParams(location.search);
 const seedParam = intParam('seed');
@@ -41,6 +52,7 @@ const ui = {
   results: $('results'),
   resultsReason: $('results-reason'),
   resultsScore: $('results-score'),
+  replayBox: $('replay'),
 };
 
 let flow: FlowState = initialFlow();
@@ -50,6 +62,8 @@ let tickCount = 0;
 /** The bot Spotter of a solo round, and the log of the current round (inputs and taps) for the replay. */
 let bot: SpotterBot | null = null;
 let log: RoundLog | null = null;
+/** The end-of-round replay, played during the first REPLAY_SECONDS of results. */
+let replay: Replay | null = null;
 let roomCode = '';
 let codeAttempt = 0;
 /** The code the relay last let this tab hold, and since when a rejoin with it has been refused. */
@@ -179,8 +193,12 @@ function enterPhase(phase: Phase): void {
     world = null;
     bot = null;
     log = null;
+    replay = null;
   }
-  if (phase === 'results') sendSnap();
+  if (phase === 'results') {
+    replay = log ? startReplay(log) : null;
+    sendSnap();
+  }
   sendRound();
 }
 
@@ -194,6 +212,11 @@ function tapAt(at: { x: number; y: number }): void {
 /** A spoken callout from the bot Spotter: heard only while a solo round is being played. */
 function onCallout(word: Callout): void {
   if (flow.mode === 'solo' && flow.phase === 'playing') speaker.say(word);
+}
+
+/** The first REPLAY_SECONDS of results show the replay; the score panel comes after. */
+function replaying(): boolean {
+  return flow.phase === 'results' && flow.phaseTime < REPLAY_SECONDS && replay !== null;
 }
 
 function tick(): void {
@@ -210,6 +233,7 @@ function tick(): void {
     if (log) logStep(log, input);
     if (world.over) applyFlow({ type: 'world-over' });
   }
+  if (replaying() && replay && log) advanceReplay(replay, log, replayTicksPerFrame(log, TICK));
   if ((flow.phase === 'countdown' || flow.phase === 'playing') && ++tickCount % 3 === 0) sendSnap();
 }
 
@@ -223,7 +247,8 @@ function updateOverlay(): void {
   ui.countdown.hidden = p !== 'countdown';
   ui.hud.hidden = p !== 'countdown' && p !== 'playing';
   ui.cornerCode.hidden = p === 'lobby';
-  ui.results.hidden = p !== 'results';
+  ui.results.hidden = p !== 'results' || replaying();
+  ui.replayBox.hidden = !replaying();
   const unreachable = relayStatus === 'unreachable';
   ui.banner.hidden = !(flow.spotterLost || (unreachable && p !== 'lobby'));
   setText(ui.banner, unreachable ? UNREACHABLE_TEXT : SPOTTER_LOST_TEXT);
@@ -250,7 +275,8 @@ function frame(now: number): void {
   const ticks = fixed.advance((now - last) / 1000);
   last = now;
   for (let i = 0; i < ticks; i++) tick();
-  renderRunner(canvas, world, now / 1000);
+  if (replaying() && replay) renderReplay(canvas, replay, now / 1000);
+  else renderRunner(canvas, world, now / 1000);
   requestAnimationFrame(frame);
 }
 
@@ -275,7 +301,7 @@ window.addEventListener('keyup', e => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
 
 if (params.get('debug') === '1') {
-  (window as unknown as { __spotter: unknown }).__spotter = { world: () => world, flow: () => flow, log: () => log };
+  (window as unknown as { __spotter: unknown }).__spotter = { world: () => world, flow: () => flow, log: () => log, replay: () => replay };
 }
 
 joinRoom();

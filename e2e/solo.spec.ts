@@ -58,3 +58,47 @@ test('solo: a phone that joins mid-round sees the round, and its taps make no pi
   expect(near).toBe(0);
   expect(await runner.evaluate(() => (window as unknown as Debug).__spotter.flow().mode)).toBe('solo');
 });
+
+type ReplayDebug = {
+  __spotter: {
+    flow(): { phase: string };
+    world(): { score: number } | null;
+    log(): { inputs: unknown[] } | null;
+    replay(): { tick: number; world: { score: number } } | null;
+  };
+};
+
+test('after a solo round the replay shows what the Spotter saw, then the score panel with the same score', async ({ page }) => {
+  await page.goto('/?roundSeconds=6&debug=1');
+  await page.keyboard.press('KeyB');
+  await page.waitForFunction(() => (window as unknown as ReplayDebug).__spotter.flow().phase === 'results', null, { timeout: 15_000 });
+  const heading = page.getByTestId('replay-heading');
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveText('Replay — what your Spotter saw');
+  await expect(page.locator('#results')).toBeHidden();
+  const tick = () => page.evaluate(() => (window as unknown as ReplayDebug).__spotter.replay()!.tick);
+  const first = await tick();
+  await page.waitForTimeout(500);
+  expect(await tick()).toBeGreaterThan(first);
+  await expect(page.locator('#results-score')).toBeVisible({ timeout: 12_000 });
+  await expect(heading).toBeHidden();
+  const live = await page.evaluate(() => {
+    const s = (window as unknown as ReplayDebug).__spotter;
+    return { score: s.world()!.score, replayScore: s.replay()!.world.score, tick: s.replay()!.tick, ticks: s.log()!.inputs.length };
+  });
+  await expect(page.locator('#results-score')).toHaveText(`Score ${live.score}`);
+  expect(live.tick).toBe(live.ticks);
+  expect(live.replayScore).toBe(live.score);
+});
+
+test('Space during the replay skips to the score panel, and Space again goes to the lobby', async ({ page }) => {
+  await page.goto('/?roundSeconds=6&debug=1');
+  await page.keyboard.press('KeyB');
+  await page.waitForFunction(() => (window as unknown as ReplayDebug).__spotter.flow().phase === 'results', null, { timeout: 15_000 });
+  await expect(page.getByTestId('replay-heading')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#results-score')).toBeVisible({ timeout: 1000 });
+  await expect(page.getByTestId('replay-heading')).toBeHidden();
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('room-code')).toBeVisible();
+});
