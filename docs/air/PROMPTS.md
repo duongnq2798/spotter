@@ -157,3 +157,47 @@ Claude Code then did Task 10 (`0cd0e95`): the dev command, the end-to-end test a
 - **Doc fixes.** This file's header said Rider, and the README described features not built yet.
 
 Suite after the fixes: 76 unit tests and 3 end-to-end tests, and the build passes.
+
+## Plan 2, Tasks 3, 5 and 6: relay address and status, QR code, phone polish (fourth prompt, written 2026-12-14)
+
+```
+We are on Plan 2 now: docs/superpowers/plans/2026-12-14-spotter-plan-2-hosted.md, branch
+plan-2-hosted (already checked out; stay on it). Read AGENTS.md and the plan's Global
+Constraints first. Claude Code has done Tasks 1 and 2 (server/relayCore.ts: the relay now
+answers the text frame "ping" with "pong", and rate-limits taps and snapshots). npm test passes
+with 87 tests.
+
+Please do Tasks 3, 5 and 6 of Plan 2, in that order, one commit each. Do not touch server/,
+worker/ or src/sim/. Follow each task's Interfaces block exactly; Claude Code's Task 4 builds on
+Task 3's relayUrl and connectRelay.
+
+Decisions already made, so you do not have to:
+- Task 3: connectRelay ignores the text frame "pong" (it is not JSON and must not reach the
+  message handler). It does not need to count as a received message.
+- Task 3: the onStatus callback is optional; existing callers keep working. The 4-second
+  "ping" timer must stop when the socket closes and when close() is called.
+- Task 3: the build:hosted script and .env.hosted are exactly as the plan says. Do not change
+  the plain "build" script.
+- Task 5: add uqr as a normal dependency (npm install uqr). Check its exported function names in
+  node_modules/uqr before using them.
+- Task 6: keepAwake runs on the Spotter page only. The landscape hint is a small line of text,
+  not a blocking overlay: the map must stay usable in portrait.
+
+For each task, write the tests the plan gives first, run them and see them fail, then implement.
+npm run e2e starts its own servers on ports 5173 and 8787; nothing else may be using them, so do
+not leave npm run dev running. If you check pages by hand, say exactly what you checked; if you
+cannot, say so.
+
+Commit rules for every commit:
+- Run npm test, npm run build and npm run e2e first. All three must pass.
+- Stage only the files you created or changed, by name. Never git add -A. Never stage
+  node_modules/, dist/, .superpowers/ or .idea/workspace.xml.
+- Subject lines: Task 3 "Client: same-origin relay address, keepalive, can't-reach message";
+  Task 5 "QR code on the Runner lobby"; Task 6 "Phone polish: wake lock, landscape hint, no
+  page scroll". Then a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+
+Finish with a short summary: the three commit hashes with one line each, the test counts (unit
+and e2e), what you checked by hand, and anything you could not verify or had to decide
+yourself. Do not push.
+```
