@@ -114,3 +114,18 @@ test('a Runner standing in a sentry cone hears "wait"', () => {
   s.facing = Math.atan2(w.runner.pos.y - s.pos.y, w.runner.pos.x - s.pos.x); // looking at the Runner
   expect(callouts(spotterBotStep(createSpotterBot(w.setup.layout), w, BOT_THINK_SECONDS))).toContain('wait');
 });
+
+test('with no way past the sentries, the bot says "wait" and still points along the wall-only path', () => {
+  const w = quietWorld();
+  const nav = buildNav(w.setup.layout);
+  // A sentry right on the Runner blocks every cell around it; a fresh danger ping on it means no new danger tap.
+  const s = w.sentries[0];
+  s.pos = { ...w.runner.pos };
+  addPing(w, s.pos);
+  const actions = spotterBotStep(createSpotterBot(w.setup.layout), w, BOT_THINK_SECONDS);
+  expect(callouts(actions)).toContain('wait');
+  const t = taps(actions);
+  expect(t).toHaveLength(1);
+  expect(nav.open[cellOf(nav, t[0])]).toBe(1);
+  expect(hasLineOfSight(w.runner.pos, t[0], w.setup.layout.walls)).toBe(true);
+});
