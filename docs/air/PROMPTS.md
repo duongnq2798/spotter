@@ -91,7 +91,7 @@ Claude Code then did Task 6, the protocol (`db50c27`), and Task 7, the relay (`9
 
 ---
 
-## Tasks 8 and 9: the Runner page and the Spotter page (third prompt, prepared 2026-12-14, not yet sent)
+## Tasks 8 and 9: the Runner page and the Spotter page (third prompt, sent 2026-12-14)
 
 ```
 Tasks 4 and 5 were reviewed outside the IDE: they match the plan, and the commit labels are right.
@@ -136,3 +136,13 @@ Commit rules for every commit:
 Finish with a short summary: the two commit hashes with one line each, the test count, what
 you checked by hand, and anything you could not verify or had to decide yourself. Do not push.
 ```
+
+**What happened.** Sent in Air inside PyCharm. The agent made `a100fd7` (Task 8, the Runner page) and `2171693` (Task 9, the Spotter page), both labelled PyCharm. The agent's closing summary, including what it checked by hand, was not passed on to Claude Code, so it is not recorded here.
+
+**Review by Claude Code (2026-12-14).** The code follows the plan and the prompt's extra rules: it sends "round" on every phase change and when a Spotter connects, and it adds pings only while playing. `npm test` passed with 65 tests, and `npm run build` passed. Claude Code then ran the relay and Vite and checked the pages in the Claude desktop app's built-in browser, with the Spotter page in a 375 × 812 phone-sized view. Checked: the lobby code and link; pairing; Space to start; the countdown; fog of war and WASD movement; the Spotter's full map; a floor tap and a sentry tap arriving as a "go" and a "danger" ping; and closing the Spotter page, which shows "Spotter disconnected" while the round keeps running.
+
+Two findings:
+1. The Spotter link read `localhost`, which a phone cannot open. Fixed in Task 10.
+2. In portrait, the wide map fills only about half the phone screen. Left for Plan 2.
+
+Claude Code then did Task 10 (`0cd0e95`): the dev command, the end-to-end test and the IDE run configurations. Suite: 70 unit tests and 3 end-to-end tests.
