@@ -16,7 +16,7 @@ Spotter is a two-player "comms" mini game for an esports booth: the Runner on th
 - Before calling work done: `npm test`, `npm run build` and (once it exists) `npm run e2e` pass.
 - Save every JetBrains Air prompt word for word in `docs/air/PROMPTS.md`.
 - Keep game rules in `src/sim/` free of DOM and network code, so they stay deterministic and testable.
-- Work on the branch the current plan names (Plan 1: `plan-1-prototype`; Plan 2: `plan-2-hosted`), never directly on `main`.
+- Work on the branch the current plan names (Plan 1: `plan-1-prototype`; Plan 2: `plan-2-hosted`; Plan 3: `plan-3-solo`), never directly on `main`.
 
 ## Fixed numbers (from the design)
 
