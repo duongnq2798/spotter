@@ -16,3 +16,28 @@ Only what actually happened. Nothing here is estimated or made up.
 
 **Changes from this test:**
 - README: the firewall step on Windows, with the exact rule and how to remove it.
+
+## 2. Bot rounds (2026-12-14, Claude Code, automated)
+
+The owner asked Claude to play. **This is not a human playtest and says nothing about fun.** A throwaway script (not committed) drove two headless Chromium pages per round against the same `npm run dev` server on the owner's laptop:
+
+- **Spotter bot:** sees the whole world. About twice a second it taps either a sentry within 260 px of the Runner (danger) or a point up to 200 px ahead on a grid path to the nearest core that avoids current vision cones (go).
+- **Runner bot:** uses only what the Runner's screen shows: its own position, cores inside the light circle, and the pings. It walks to the newest go ping, away from danger pings, and straight to a core once it is in the light.
+- **No-Spotter baseline:** same Runner bot, no pings; it wanders to random points and takes cores it happens to light up.
+
+Full 90-second rounds, seeds 1-3 (seed 1 = Switchback, seeds 2 and 3 = Atrium), both conditions run at the same time on the same seed.
+
+| Seed | Arena | With pings: cores | Taps | No Spotter: cores |
+|---|---|---|---|---|
+| 1 | Switchback | 14 | 130 | 0 |
+| 2 | Atrium | 13 | 100 | 1 |
+| 3 | Atrium | 13 | 83 | 4 |
+
+**What it shows:**
+- Pings carried the result: 13-14 cores with them, 0-4 without, on the same arenas. For these bots, the Spotter's information is most of the score. That supports the core idea, but only for bots; voice, panic and misreads are not modelled.
+- All six rounds ended by losing all 3 lives before time ran out, with and without pings. The Runner bot ignores sentries it can see in the light and only reacts to danger pings, so it is clumsier than a person; the owner's own round reached 0:07 with 14 cores and 1 life. The game time at which each bot round ended was not recorded.
+- The Spotter bot tapped 83-130 times a round, far more than a person would. It is an upper bound on what pings alone can do.
+
+**Ping delay (tap to ping appearing in the Runner's world):** 313 taps, median 14 ms, 90th percentile 138 ms, max 465 ms. Measured on one laptop over loopback, with both pages in the same headless browser and Playwright's own overhead included. It is not a phone-over-Wi-Fi number; that still needs measuring on a real phone.
+
+**Still open for the human fun check:** a round with two people, whether they talk, whether it is fun, what confuses them. Possible tuning to look at then: how often a Runner is spotted (every bot round ran out of lives).
