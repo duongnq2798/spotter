@@ -212,7 +212,7 @@ yourself. Do not push.
 
 Checks Claude Code ran: `npm test` (107 tests), `npm run build` and `npm run e2e` (5 tests, including the new "can't reach the server" and QR tests) all pass. Not checked yet: whether a phone camera decodes the QR code. The owner checks that in Task 7.
 
-## Plan 3, Tasks 6 and 7: spoken callouts, end-of-round replay (fifth prompt, not sent yet)
+## Plan 3, Tasks 6 and 7: spoken callouts, end-of-round replay (fifth prompt, sent 2026-12-15)
 
 ```
 We are on Plan 3 now: docs/superpowers/plans/2026-12-14-spotter-plan-3-solo.md, branch
@@ -267,3 +267,13 @@ Finish with a short summary: the two commit hashes with one line each, the test 
 and e2e), what you checked by hand, and anything you could not verify or had to decide
 yourself. Do not push.
 ```
+
+**What happened.** Sent in Air inside PyCharm. The agent made `f5479fa` (Task 6) and `4a6292c` (Task 7), both labelled PyCharm. Each also carries a `Co-Authored-By: Claude Opus 5.5` trailer that Air added itself; Claude Code cannot confirm which model Air ran. Its closing summary was not passed on to Claude Code, so it is not recorded here.
+
+**Review by Claude Code (2026-12-15).** Claude Code read the diff. It follows the plan's interfaces and the prompt's decisions:
+- **Speech.** `createSpeaker` cancels the line still speaking before each new one, speaks at rate 1.2, and turns every error into silence. The Runner page speaks only in solo `playing`. M toggles mute and the HUD icon. Air also added "· M mutes its voice" to the lobby line.
+- **Flow.** `results` lasts 10 + 8 s. Space during the replay jumps to the score panel; Space again goes to the lobby.
+- **Replay.** The replay is built from the round log when results start, advances `replayTicksPerFrame` ticks per simulation tick, and draws the whole arena lit with the trail in `PALETTE.go`, under a heading strip with "Space skips".
+- **Tests.** Seven speech tests, three flow tests, and two e2e tests in `e2e/solo.spec.ts` (replay then the same score; Space skips, then the lobby).
+
+Checks Claude Code ran: `npm test` (157 tests), `npm run build` and `npm run e2e` (22 tests: LAN and hosted) all pass. Not checked: whether the voice is heard on a real computer, and how the replay looks to a person. The owner checks both in Plan 3 Task 10.
