@@ -6,7 +6,7 @@
 
 Spotter is a 90-second, two-player mini game made for an esports booth. The Runner stands at the big screen and sees only a small circle of light around their character. The Spotter opens a link (or types a 4-character room code) on their own phone and sees the whole arena: the patrolling sentries with their lines of sight, and the cores to collect. The Spotter cannot move anything. They can only shout, and tap the map to drop pings on the Runner's screen.
 
-Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress: two people can play it on one network or online, and the phone joins by scanning a QR code; one person can play alone with a bot Spotter. Sound effects, gamepad support and a leaderboard are planned, not built yet.
+Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress: two people can play it on one network or online, and the phone joins by scanning a QR code; one person can play alone with a bot Spotter. It has sound effects made in code, gamepad support and a leaderboard on the big screen. Not yet played at a real event.
 
 ## Play it on one computer and a phone
 
@@ -24,13 +24,22 @@ npm run dev
 
 ## No second player, or no phone
 
-- **Solo:** in the lobby, with no phone connected, press **B** to play with a bot Spotter. It sees the whole map, drops pings by the same rules as a person (at most 3, each fading after 3 s) and calls out "Left", "Right", "Up", "Down", "Wait!" and "Go" with the browser's built-in voice. **M** mutes it. Solo works even when the relay cannot be reached. A phone that joins during a solo round only watches.
+- **Solo:** in the lobby, with no phone connected, press **B** to play with a bot Spotter. It sees the whole map, drops pings by the same rules as a person (at most 3, each fading after 3 s) and calls out "Left", "Right", "Up", "Down", "Wait!" and "Go" with the browser's built-in voice; the words also show on screen. **M** mutes the voice and the sound effects. Solo works even when the relay cannot be reached. A phone that joins during a solo round only watches.
 - **Two players, one computer:** click "Open the Spotter view in a new window" in the lobby and put that window on a second screen (or side by side). Clicking the map moves the keyboard to that window, so it passes the Runner's keys (WASD, arrows, Space) back to the big screen: the Runner keeps moving while the Spotter pings.
 
 ## After the round, and when nobody is playing
 
-- **Replay:** every round ends with a 10-second replay of the whole map, fully lit: the Runner's path, the sentries and every ping, so everyone sees what the Spotter saw. **Space** skips to the score.
+- **Replay:** every round ends with a 10-second replay of the whole map, fully lit: the Runner's path, the sentries and every ping, so everyone sees what the Spotter saw. **Space** skips it.
+- **Leaderboard:** if the score makes the board, the Runner enters 3-letter initials arcade style (↑↓ change the letter, ←→ move, Space next, Esc skips; it skips by itself after 20 seconds). The board is kept in this big screen's browser only, with initials and scores and nothing else, and lists pairs and solo rounds apart. Add `?resetLeaderboard=1` to the address to clear it.
 - **Attract mode:** a lobby left alone for 20 seconds with no Spotter plays a silent demo round by itself (both players are bots) under the QR code. Any key or a phone joining stops it. The demo sends nothing over the network.
+
+## Keyboard, gamepad, sound and theme
+
+- **Keyboard:** WASD or arrows move, Space starts, B starts a solo round, M mutes.
+- **Gamepad:** stick or d-pad moves, A (or Start) starts, B starts a solo round, Back/Select mutes. The keyboard wins if both are used.
+- **Sound:** every sound is made in code from simple tones; there are no recordings and no music. Browsers allow sound only after the first key or button press.
+- **Theme:** `src/client/theme.ts` holds the colours and an optional event name. The shipped colours come from a colour-blind-safe set, and a test checks their contrast. Pings and sentries also differ by shape.
+- **Running it at a booth:** see [docs/BOOTH.md](docs/BOOTH.md).
 
 Debug options for the big screen: `?seed=N` fixes the arena, `?roundSeconds=N` shortens the round, `?attractAfter=N` starts the demo after N seconds, `?debug=1` exposes `window.__spotter`.
 
