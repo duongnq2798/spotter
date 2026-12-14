@@ -19,7 +19,7 @@ import { createRunnerBot, runnerBotInput, type RunnerBot } from '../../sim/runne
 import { createSpotterBot, spotterBotStep, type Callout, type SpotterBot } from '../../sim/spotterBot';
 import { createWorld, stepWorld, type World } from '../../sim/world';
 import { ATTRACT_AFTER_SECONDS, attractEvent, initialAttract, type AttractState } from '../attract';
-import { flowEvent, initialFlow, COUNTDOWN_SECONDS, type FlowEvent, type FlowState } from '../flow';
+import { acceptsConfirm, flowEvent, initialFlow, COUNTDOWN_SECONDS, type FlowEvent, type FlowState } from '../flow';
 import { firstPad, padPresses, readPad, type PadSnapshot } from '../gamepad';
 import { readKeyboard } from '../input';
 import { spotterLink } from '../link';
@@ -269,8 +269,11 @@ function initialsInput(i: InitialsInput): void {
   updateOverlay();
 }
 
-/** A mode's top BOARD_SHOW rows; a new entry ranked below them is shown after a gap. */
-function renderBoard(ol: HTMLElement, mode: BoardMode, highlight: BoardEntry | null): void {
+/**
+ * A mode's top `show` rows; a new entry ranked below them is shown after a gap. The lobby shows fewer rows, so the
+ * QR code and the room code still fit on a 16:9 screen when both lists are full.
+ */
+function renderBoard(ol: HTMLElement, mode: BoardMode, highlight: BoardEntry | null, show = BOARD_SHOW): void {
   const list = board.entries(mode);
   ol.replaceChildren();
   if (list.length === 0) {
@@ -296,9 +299,9 @@ function renderBoard(ol: HTMLElement, mode: BoardMode, highlight: BoardEntry | n
     li.append(r, name, score);
     ol.append(li);
   };
-  list.slice(0, BOARD_SHOW).forEach(row);
+  list.slice(0, show).forEach(row);
   const at = highlight ? list.findIndex(e => e.at === highlight.at && e.initials === highlight.initials && e.score === highlight.score) : -1;
-  if (at >= BOARD_SHOW) {
+  if (at >= show) {
     const gap = document.createElement('li');
     gap.className = 'gap';
     gap.textContent = '…';
@@ -307,9 +310,12 @@ function renderBoard(ol: HTMLElement, mode: BoardMode, highlight: BoardEntry | n
   }
 }
 
+/** Rows per list in the lobby (the score panel shows BOARD_SHOW). */
+const LOBBY_BOARD_ROWS = 3;
+
 function renderLobbyBoards(): void {
-  renderBoard(ui.lobbyBoardDuo, 'duo', null);
-  renderBoard(ui.lobbyBoardSolo, 'solo', null);
+  renderBoard(ui.lobbyBoardDuo, 'duo', null, LOBBY_BOARD_ROWS);
+  renderBoard(ui.lobbyBoardSolo, 'solo', null, LOBBY_BOARD_ROWS);
 }
 renderLobbyBoards();
 
@@ -533,7 +539,7 @@ function pressKey(code: string, repeat: boolean): boolean {
       : code === 'ArrowDown' || code === 'KeyS' ? 'down'
       : code === 'ArrowLeft' || code === 'KeyA' ? 'left'
       : code === 'ArrowRight' || code === 'KeyD' ? 'right'
-      : (code === 'Space' || code === 'Enter') && !repeat ? 'confirm'
+      : (code === 'Space' || code === 'Enter') && !repeat && acceptsConfirm(flow) ? 'confirm'
       : null;
     if (input) initialsInput(input);
     else if (code === 'Escape' && !repeat) applyFlow({ type: 'initials-done' });

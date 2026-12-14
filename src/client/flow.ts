@@ -7,6 +7,12 @@ export const RESULTS_SECONDS = 8;
 /** Longest wait for initials: nobody at the keyboard must not hold the screen (no staff action between pairs). */
 export const INITIALS_SECONDS = 20;
 
+/**
+ * Initials take no confirm for this long after they appear: a player mashing Space past the replay must not save
+ * "AAA" onto a public board.
+ */
+export const INITIALS_GRACE_SECONDS = 0.5;
+
 /** The stages inside the `results` phase; the protocol's phase stays `results` throughout. */
 export type ResultsStage = 'replay' | 'initials' | 'score';
 
@@ -115,4 +121,9 @@ export function flowEvent(s: FlowState, e: FlowEvent): FlowState {
     case 'initials-done':
       return s.phase === 'results' && s.stage === 'initials' ? toStage(s, 'score') : s;
   }
+}
+
+/** Whether a confirm (Space, Enter, pad A) may move the initials on now. */
+export function acceptsConfirm(s: FlowState): boolean {
+  return s.stage === 'initials' && s.stageTime >= INITIALS_GRACE_SECONDS;
 }

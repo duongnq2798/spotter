@@ -1,4 +1,4 @@
-import { flowEvent, INITIALS_SECONDS, initialFlow, RESULTS_SECONDS, type FlowState } from '../../src/client/flow';
+import { acceptsConfirm, flowEvent, INITIALS_GRACE_SECONDS, INITIALS_SECONDS, initialFlow, RESULTS_SECONDS, type FlowState } from '../../src/client/flow';
 import { REPLAY_SECONDS } from '../../src/sim/replay';
 
 function playing(): FlowState {
@@ -142,4 +142,17 @@ test('a phone leaving during a solo round is not "Spotter lost"', () => {
 test('with a phone connected, B (start-solo) does nothing: a slip must not take the round from the Spotter', () => {
   const s = flowEvent(initialFlow(), { type: 'spotter', connected: true });
   expect(flowEvent(s, { type: 'start-solo' })).toEqual(s);
+});
+
+test('initials take a confirm only after a short grace, so mashing Space past the replay cannot save "AAA"', () => {
+  expect(INITIALS_GRACE_SECONDS).toBe(0.5);
+  let s = flowEvent(playing(), { type: 'world-over', qualifies: true });
+  expect(acceptsConfirm(s)).toBe(false); // replay
+  s = flowEvent(s, { type: 'start' }); // the Space that skipped the replay
+  expect(s.stage).toBe('initials');
+  expect(acceptsConfirm(s)).toBe(false);
+  s = flowEvent(s, { type: 'tick', dt: 0.49 });
+  expect(acceptsConfirm(s)).toBe(false);
+  s = flowEvent(s, { type: 'tick', dt: 0.02 });
+  expect(acceptsConfirm(s)).toBe(true);
 });

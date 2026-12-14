@@ -81,6 +81,9 @@
       #results, #initials { background: rgba(5, 7, 12, 0.82); }
       /* Leaderboard: the lobby shows both lists side by side, the score panel the round's own list. */
       .boards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1vh 6vw; }
+      /* The lobby's lists are smaller than the score panel's, so the QR code keeps its room. */
+      #lobby .board h3 { font-size: clamp(12px, 1.9vh, 24px); margin-bottom: 0.3vh; }
+      #lobby .board ol { font-size: clamp(13px, 2.2vh, 28px); }
       .board h3 { margin: 0 0 0.6vh; font-size: clamp(14px, 2.4vh, 30px); color: var(--dim); letter-spacing: 0.2em; text-transform: uppercase; }
       .board ol { margin: 0; padding: 0; list-style: none; font-size: clamp(16px, 2.8vh, 36px); font-weight: 700; font-variant-numeric: tabular-nums; }
       .board li { display: flex; gap: 1.2em; justify-content: space-between; min-width: 9em; padding: 0.1em 0.5em; border-radius: 6px; }

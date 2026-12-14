@@ -37,7 +37,7 @@ npm run dev
 
 - **Keyboard:** WASD or arrows move, Space starts, B starts a solo round, M mutes.
 - **Gamepad:** stick or d-pad moves, A (or Start) starts, B starts a solo round, Back/Select mutes. The keyboard wins if both are used.
-- **Sound:** every sound is made in code from simple tones; there are no recordings and no music. Browsers allow sound only after the first key or button press.
+- **Sound:** every sound is made in code from simple tones; there are no recordings and no music. Browsers allow sound only after someone has pressed a key or clicked the page; whether a gamepad press alone is enough has not been checked, so at a booth press a key once.
 - **Theme:** `src/client/theme.ts` holds the colours and an optional event name. The shipped colours come from a colour-blind-safe set, and a test checks their contrast. Pings and sentries also differ by shape.
 - **Running it at a booth:** see [docs/BOOTH.md](docs/BOOTH.md).
 

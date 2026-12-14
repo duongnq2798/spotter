@@ -32,6 +32,7 @@ test('a solo round that scores asks for initials; they go on the board and stay 
   await soloRoundWithAScore(page);
   await expect(page.getByTestId('initials')).toBeVisible();
   expect((await flow(page)).stage).toBe('initials');
+  await page.waitForTimeout(600); // initials take a confirm only after a 0.5 s grace
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Space');
   await page.keyboard.press('Space');
@@ -43,6 +44,17 @@ test('a solo round that scores asks for initials; they go on the board and stay 
   const solo = page.getByTestId('lobby-board-solo');
   await expect(solo).toContainText('BAA');
   await expect(page.getByTestId('lobby-board-duo')).toContainText('No scores yet');
+});
+
+test('mashing Space through the replay does not save initials', async ({ page }) => {
+  test.setTimeout(60_000);
+  await soloRoundWithAScore(page); // its last Space skipped the replay
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('initials')).toBeVisible();
+  expect((await flow(page)).stage).toBe('initials');
+  await expect(page.getByTestId('board-new')).toHaveCount(0);
 });
 
 test('nobody enters initials: the screen goes back to the lobby by itself and saves nothing', async ({ page }) => {
@@ -69,3 +81,35 @@ test('staff reset: ?resetLeaderboard=1 with the dialog accepted clears both list
   await expect(page.getByTestId('lobby-board-solo')).toContainText('No scores yet');
   expect(new URL(page.url()).search).toBe('');
 });
+
+for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]] as const) {
+  test(`with both lists full, the lobby still fits ${w}×${h} and the whole QR code shows`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/');
+    await page.evaluate(() => {
+      const rows = [];
+      for (let i = 0; i < 10; i++) {
+        rows.push({ initials: 'ABC', score: 20 + i, mode: 'duo', at: i });
+        rows.push({ initials: 'XYZ', score: 20 + i, mode: 'solo', at: i });
+      }
+      localStorage.setItem('spotter.leaderboard.v1', JSON.stringify(rows));
+    });
+    await page.reload();
+    await expect(page.getByTestId('lobby-board-solo')).toContainText('XYZ');
+    const m = await page.evaluate(() => {
+      const lobby = document.getElementById('lobby')!;
+      const qr = document.getElementById('qr')!.getBoundingClientRect();
+      const kids = [...lobby.children].map(c => c.getBoundingClientRect()).filter(r => r.height > 0);
+      return {
+        qrTop: qr.top,
+        qrBottom: qr.bottom,
+        top: Math.min(...kids.map(r => r.top)),
+        bottom: Math.max(...kids.map(r => r.bottom)),
+        height: innerHeight,
+      };
+    });
+    expect(m.qrTop).toBeGreaterThanOrEqual(0);
+    expect(m.top).toBeGreaterThanOrEqual(0);
+    expect(m.bottom).toBeLessThanOrEqual(m.height);
+  });
+}
