@@ -29,3 +29,8 @@ export const SENTRY_SPEED = 90;
 export const SENTRY_RANGE = 220;
 export const SENTRY_CONE = (70 * Math.PI) / 180;
 export const SENTRY_SPEED_END = 1.5;
+
+/** Pings: at most this many live at once, each fades after PING_LIFETIME seconds; a tap within PING_DANGER_RADIUS of a sentry is "danger". */
+export const PING_MAX = 3;
+export const PING_LIFETIME = 3;
+export const PING_DANGER_RADIUS = 40;

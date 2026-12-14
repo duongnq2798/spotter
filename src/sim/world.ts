@@ -13,6 +13,7 @@ import {
   SENTRY_SPEED_END,
 } from './constants';
 import { angleDiff, dist, hasLineOfSight, moveCircle, type Vec } from './geometry';
+import { agePings } from './pings';
 import { createRng, type Rng } from './rng';
 import type { RoundSetup } from './round';
 
@@ -142,6 +143,8 @@ export function stepWorld(w: World, input: RunnerInput, dt: number): WorldEvent[
   const layout = w.setup.layout;
 
   w.timeLeft -= dt;
+  // Pings fade on the round clock, whether or not the runner is frozen.
+  agePings(w, dt);
 
   for (const { route, fraction } of JOIN_AT) {
     if (w.timeLeft <= w.roundSeconds * fraction && route < layout.sentryRoutes.length &&
