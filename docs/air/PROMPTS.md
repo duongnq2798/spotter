@@ -277,3 +277,78 @@ yourself. Do not push.
 - **Tests.** Seven speech tests, three flow tests, and two e2e tests in `e2e/solo.spec.ts` (replay then the same score; Space skips, then the lobby).
 
 Checks Claude Code ran: `npm test` (157 tests), `npm run build` and `npm run e2e` (22 tests: LAN and hosted) all pass. Not checked: whether the voice is heard on a real computer, and how the replay looks to a person. The owner checks both in Plan 3 Task 10.
+
+## Plan 4, Tasks 5 and 6: sound effects, gamepad (sixth prompt, not sent yet)
+
+```
+We are on Plan 4 now: docs/superpowers/plans/2026-12-15-spotter-plan-4-booth.md, branch
+plan-4-booth (already checked out; stay on it). Read AGENTS.md and the plan's Global
+Constraints first. Claude Code has done Tasks 0-4: src/client/leaderboard.ts,
+src/client/initials.ts, results stages in src/client/flow.ts (replay, initials, score), the
+leaderboard on the Runner page, and src/client/theme.ts with callout captions. npm test passes
+with 188 tests and npm run e2e with 38.
+
+Please do Tasks 5 and 6 of Plan 4, in that order, one commit each. Do not touch src/sim/,
+src/net/, server/, worker/, src/client/flow.ts or the Spotter (phone) page. Follow each task's
+Interfaces block exactly.
+
+Decisions already made, so you do not have to:
+- Task 5: all cues are played from src/client/runner/main.ts, never for the attract demo's
+  world:
+  - core and spotted: from the WorldEvent[] that stepWorld(world, input, TICK) returns in tick()
+    for the round's world (not the demo's stepWorld call).
+  - ping-go / ping-danger: in tapAt(), from the kind of the Ping that addPing returns.
+  - count: each time the countdown number shown changes (3, 2, 1); go: on entering 'playing';
+    end: on entering 'results'.
+- Task 5: one master gain node at 0.3. Each note is an OscillatorNode with its own GainNode
+  envelope (quick attack, linear fade to 0 by the note's end). The notes in CUE_NOTES are yours
+  to design, as long as each cue ends by 0.6 s and nothing is a sample or a recording.
+- Task 5: sfx.unlock() is called at the top of pressKey(code, repeat) in the Runner page, so a
+  key, a relayed key from a one-computer Spotter window, or (after Task 6) a pad press unlocks
+  sound. A relayed key is not a user gesture in that window, so resume() may fail there; that
+  must stay silent, never an error.
+- Task 5: key M toggles mute for both: speaker.setMuted(m) and sfx.setMuted(m), and the HUD
+  🔇 shows while muted. Change the lobby line "M mutes its voice" to "M mutes sound".
+- Task 5: add stop(): void to the Speaker interface in src/client/speech.ts (cancels the line
+  being spoken, does not mute, never throws), with a test, and call speaker.stop() on entering
+  results (Plan 3 minor M6).
+- Task 6: the Runner page already has pressKey(code, repeat), which handles Space, KeyB, KeyM,
+  arrows, Enter and Escape, including the initials stage. Route every padPresses() entry
+  through pressKey(code, false). Poll the pad once per simulation tick in tick(), before the
+  world step; keep the previous snapshot for edge detection. firstPad converts a browser
+  Gamepad to a PadSnapshot (buttons[i].pressed as booleans); skip null and pads whose
+  connected is false.
+- Task 6: movement in tick() becomes: readKeyboard(keys) when it is non-zero, else
+  readPad(pad). The stick crossing 0.6 (or the d-pad) gives the arrow presses used for
+  initials; in 'playing' those presses do nothing extra.
+- Task 6: in the keydown listener, map e.key 'b'/'B' to 'KeyB' and 'm'/'M' to 'KeyM' before
+  calling pressKey, so the letter on the key works on any keyboard layout (Plan 3 minor M5);
+  every other key still uses e.code.
+- Task 6: add the lobby help line "Gamepad: stick or d-pad to move · A to start · B for solo".
+- Task 6: e2e/gamepad.spec.ts (add it to both Playwright projects in playwright.config.ts)
+  stubs the pad with page.addInitScript: a window.__pad object the test changes through
+  page.evaluate, and navigator.getGamepads returning [a Gamepad-like object built from
+  window.__pad with connected: true, axes, and buttons as { pressed, value }], or [null] when
+  window.__pad is null. Tests: button 1 starts a solo round from the lobby; the left stick at
+  (1, 0) moves the Runner right; setting window.__pad = null mid-move stops the Runner (its
+  position stays the same over the next 300 ms).
+
+For each task, write the tests the plan gives first, run them and see them fail, then implement.
+npm run e2e starts its own servers on ports 5173, 8787 and 8788; nothing else may be using them,
+so do not leave npm run dev or npm run hosted running. If a port is taken by another program,
+stop and say so instead of stopping that program. If you check pages by hand, say exactly what
+you checked (for example whether you heard the sounds, or used a real gamepad); if you cannot,
+say so.
+
+Commit rules for every commit:
+- Run npm test, npm run build and npm run e2e first. All three must pass.
+- Stage only the files you created or changed, by name. Never git add -A. Never stage
+  node_modules/, dist/, .superpowers/, .wrangler/ or .idea/workspace.xml.
+- Subject lines: Task 5 "Sound effects synthesised in code"; Task 6 "Gamepad: move, start,
+  solo and initials from a controller". Then a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+
+Finish with a short summary: the two commit hashes with one line each, the test counts (unit
+and e2e), what you checked by hand, and anything you could not verify or had to decide
+yourself. Do not push.
+```
