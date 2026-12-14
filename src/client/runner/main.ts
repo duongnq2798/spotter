@@ -5,6 +5,8 @@ import { LIVES, ROUND_SECONDS, TICK } from '../../sim/constants';
 import { addPing } from '../../sim/pings';
 import { createRng } from '../../sim/rng';
 import { buildRound } from '../../sim/round';
+import { createLog, logStep, logTap, type RoundLog } from '../../sim/replay';
+import { createSpotterBot, spotterBotStep, type Callout, type SpotterBot } from '../../sim/spotterBot';
 import { createWorld, stepWorld, type World } from '../../sim/world';
 import { flowEvent, initialFlow, COUNTDOWN_SECONDS, type FlowEvent, type FlowState } from '../flow';
 import { readKeyboard } from '../input';
@@ -43,6 +45,9 @@ let flow: FlowState = initialFlow();
 let world: World | null = null;
 let seed = seedParam ?? 0;
 let tickCount = 0;
+/** The bot Spotter of a solo round, and the log of the current round (inputs and taps) for the replay. */
+let bot: SpotterBot | null = null;
+let log: RoundLog | null = null;
 let roomCode = '';
 let codeAttempt = 0;
 /** The code the relay last let this tab hold, and since when a rejoin with it has been refused. */
@@ -129,7 +134,8 @@ function onMessage(m: AnyMsg): void {
       }
       break;
     case 'tap':
-      if (flow.phase === 'playing' && world) addPing(world, { x: m.x, y: m.y });
+      // In a solo round the bot is the Spotter; a phone that joined only watches.
+      if (flow.phase === 'playing' && flow.mode === 'duo') tapAt({ x: m.x, y: m.y });
       break;
     default:
       break;
@@ -160,19 +166,43 @@ function enterPhase(phase: Phase): void {
     seed = seedParam ?? Math.floor(Math.random() * 0x7fffffff);
     world = createWorld(buildRound(seed), roundSecondsParam ? { roundSeconds: roundSecondsParam } : undefined);
     tickCount = 0;
+    log = createLog(seed, world.roundSeconds);
+    bot = flow.mode === 'solo' ? createSpotterBot(world.setup.layout) : null;
     sendRound();
     sendSnap();
     return;
   }
-  if (phase === 'lobby') world = null;
+  if (phase === 'lobby') {
+    world = null;
+    bot = null;
+    log = null;
+  }
   if (phase === 'results') sendSnap();
   sendRound();
 }
 
+/** A ping from the Spotter (a phone or the bot), logged for the replay. */
+function tapAt(at: { x: number; y: number }): void {
+  if (!world) return;
+  addPing(world, at);
+  if (log) logTap(log, at);
+}
+
+/** A spoken callout from the bot Spotter. Speech is added in Task 6 of Plan 3. */
+function onCallout(_word: Callout): void {}
+
 function tick(): void {
   applyFlow({ type: 'tick', dt: TICK });
   if (flow.phase === 'playing' && world) {
-    stepWorld(world, readKeyboard(keys), TICK);
+    if (bot) {
+      for (const a of spotterBotStep(bot, world, TICK)) {
+        if (a.type === 'tap') tapAt(a.at);
+        else onCallout(a.word);
+      }
+    }
+    const input = readKeyboard(keys);
+    stepWorld(world, input, TICK);
+    if (log) logStep(log, input);
     if (world.over) applyFlow({ type: 'world-over' });
   }
   if ((flow.phase === 'countdown' || flow.phase === 'playing') && ++tickCount % 3 === 0) sendSnap();
@@ -224,6 +254,8 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Space') {
     e.preventDefault();
     if (!e.repeat) applyFlow({ type: 'start' });
+  } else if (e.code === 'KeyB') {
+    if (!e.repeat) applyFlow({ type: 'start-solo' });
   } else if (MOVE_KEYS.has(e.code)) {
     e.preventDefault();
     keys.add(e.code);
@@ -233,7 +265,7 @@ window.addEventListener('keyup', e => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
 
 if (params.get('debug') === '1') {
-  (window as unknown as { __spotter: unknown }).__spotter = { world: () => world, flow: () => flow };
+  (window as unknown as { __spotter: unknown }).__spotter = { world: () => world, flow: () => flow, log: () => log };
 }
 
 joinRoom();

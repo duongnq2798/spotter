@@ -10,20 +10,24 @@ export interface FlowState {
   spotterConnected: boolean;
   /** The Spotter dropped during a round; the round keeps going. */
   spotterLost: boolean;
+  /** 'solo': the bot Spotter plays this round, and phones only watch. */
+  mode: 'duo' | 'solo';
 }
 
 export type FlowEvent =
   | { type: 'tick'; dt: number }
   | { type: 'start' }
+  | { type: 'start-solo' }
   | { type: 'spotter'; connected: boolean }
   | { type: 'world-over' };
 
 export function initialFlow(): FlowState {
-  return { phase: 'lobby', phaseTime: 0, spotterConnected: false, spotterLost: false };
+  return { phase: 'lobby', phaseTime: 0, spotterConnected: false, spotterLost: false, mode: 'duo' };
 }
 
 function enter(s: FlowState, phase: Phase): FlowState {
-  return { ...s, phase, phaseTime: 0, spotterLost: phase === 'lobby' ? false : s.spotterLost };
+  const lobby = phase === 'lobby';
+  return { ...s, phase, phaseTime: 0, spotterLost: lobby ? false : s.spotterLost, mode: lobby ? 'duo' : s.mode };
 }
 
 /** The Runner page's phase machine. Pure: returns a new state. */
@@ -36,15 +40,17 @@ export function flowEvent(s: FlowState, e: FlowEvent): FlowState {
       return t;
     }
     case 'start':
-      if (s.phase === 'lobby' && s.spotterConnected) return enter(s, 'countdown');
+      if (s.phase === 'lobby' && s.spotterConnected) return enter({ ...s, mode: 'duo' }, 'countdown');
       if (s.phase === 'results') return enter(s, 'lobby');
       return s;
+    case 'start-solo':
+      return s.phase === 'lobby' ? enter({ ...s, mode: 'solo' }, 'countdown') : s;
     case 'spotter':
       if (e.connected) return { ...s, spotterConnected: true, spotterLost: false };
       return {
         ...s,
         spotterConnected: false,
-        spotterLost: s.phase === 'countdown' || s.phase === 'playing',
+        spotterLost: s.mode === 'duo' && (s.phase === 'countdown' || s.phase === 'playing'),
       };
     case 'world-over':
       return s.phase === 'playing' ? enter(s, 'results') : s;
