@@ -44,6 +44,7 @@ const ui = {
   link: $('link'),
   qr: $('qr'),
   lobbyStatus: $('lobby-status'),
+  lobbySolo: $('lobby-solo'),
   countdown: $('countdown'),
   hud: $('hud'),
   hudCores: $('hud-cores'),
@@ -299,6 +300,8 @@ function updateOverlay(): void {
     ui.lobbyStatus,
     unreachable ? UNREACHABLE_TEXT : flow.spotterConnected ? 'Spotter connected — press Space' : 'Waiting for the Spotter…',
   );
+  // The B hint only while B can work: with a phone connected, Space starts the round.
+  ui.lobbySolo.hidden = flow.spotterConnected;
   ui.lobbyStatus.classList.toggle('ready', flow.spotterConnected && !unreachable);
   ui.lobbyStatus.classList.toggle('warn', unreachable);
   if (p === 'countdown') setText(ui.countdown, String(Math.max(1, Math.ceil(COUNTDOWN_SECONDS - flow.phaseTime))));

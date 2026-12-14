@@ -47,7 +47,8 @@ export function flowEvent(s: FlowState, e: FlowEvent): FlowState {
       if (s.phase === 'results') return s.phaseTime < REPLAY_SECONDS ? { ...s, phaseTime: REPLAY_SECONDS } : enter(s, 'lobby');
       return s;
     case 'start-solo':
-      return s.phase === 'lobby' ? enter({ ...s, mode: 'solo' }, 'countdown') : s;
+      // Only with no phone connected: a slip of the B key must not take the round away from a waiting Spotter.
+      return s.phase === 'lobby' && !s.spotterConnected ? enter({ ...s, mode: 'solo' }, 'countdown') : s;
     case 'spotter':
       if (e.connected) return { ...s, spotterConnected: true, spotterLost: false };
       return {

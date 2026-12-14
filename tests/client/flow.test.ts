@@ -95,10 +95,15 @@ test('start with a Spotter is a duo round', () => {
 });
 
 test('a phone leaving during a solo round is not "Spotter lost"', () => {
-  let s = flowEvent(initialFlow(), { type: 'spotter', connected: true });
-  s = flowEvent(s, { type: 'start-solo' });
+  let s = flowEvent(initialFlow(), { type: 'start-solo' });
+  s = flowEvent(s, { type: 'spotter', connected: true });
   s = flowEvent(s, { type: 'tick', dt: 3 });
   s = flowEvent(s, { type: 'spotter', connected: false });
   expect(s.phase).toBe('playing');
   expect(s.spotterLost).toBe(false);
+});
+
+test('with a phone connected, B (start-solo) does nothing: a slip must not take the round from the Spotter', () => {
+  const s = flowEvent(initialFlow(), { type: 'spotter', connected: true });
+  expect(flowEvent(s, { type: 'start-solo' })).toEqual(s);
 });
