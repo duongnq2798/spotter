@@ -40,16 +40,37 @@ test('a bad room code is refused', async ({ baseURL }) => {
   expect(status).toBe(400);
 });
 
-test('a spotter that goes silent (no keepalive) is dropped within about 20 s', async ({ browser, baseURL }) => {
+/** A bare client that joins as spotter and then never sends "ping": what a phone that lost signal looks like. */
+async function silentSpotter(baseURL: string, code: string): Promise<WebSocket> {
+  const ws = new WebSocket(`${baseURL.replace(/^http/, 'ws')}/ws?room=${code}`, { origin: new URL(baseURL).origin });
+  await new Promise<void>(res => ws.once('open', () => res()));
+  ws.send(JSON.stringify({ type: 'join', room: code, role: 'spotter' }));
+  return ws;
+}
+
+test('during a round, a spotter that goes silent is dropped within about 20 s', async ({ browser, baseURL }) => {
+  test.setTimeout(60_000);
+  const runner = await (await browser.newContext()).newPage();
+  await runner.goto('/?roundSeconds=60');
+  const code = (await runner.getByTestId('room-code').textContent())!.trim();
+  const ws = await silentSpotter(baseURL!, code);
+  await expect(runner.getByText('Spotter connected')).toBeVisible();
+  await runner.keyboard.press('Space');
+  await expect(runner.getByTestId('spotter-lost')).toBeVisible({ timeout: 25_000 });
+  ws.terminate();
+});
+
+test('in the lobby, a new phone replaces one that went silent without waiting', async ({ browser, baseURL }) => {
   test.setTimeout(60_000);
   const runner = await (await browser.newContext()).newPage();
   await runner.goto('/');
   const code = (await runner.getByTestId('room-code').textContent())!.trim();
-  // A bare client that joins and then never sends "ping": what a phone that lost signal looks like to the relay.
-  const ws = new WebSocket(`${baseURL!.replace(/^http/, 'ws')}/ws?room=${code}`, { origin: new URL(baseURL!).origin });
-  await new Promise<void>(res => ws.once('open', () => res()));
-  ws.send(JSON.stringify({ type: 'join', room: code, role: 'spotter' }));
+  const ws = await silentSpotter(baseURL!, code);
   await expect(runner.getByText('Spotter connected')).toBeVisible();
-  await expect(runner.getByText('Waiting for the Spotter')).toBeVisible({ timeout: 25_000 });
+  // Two keepalives missed (10 s), but not yet the 15 s stale limit.
+  await runner.waitForTimeout(11_000);
+  const phone = await (await browser.newContext()).newPage();
+  await phone.goto(`/spotter.html?room=${code}`);
+  await expect(phone.getByTestId('spotter-status')).toHaveText('Connected — waiting for the Runner to press Space', { timeout: 3_000 });
   ws.terminate();
 });
