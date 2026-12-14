@@ -11,6 +11,7 @@ import { readKeyboard } from '../input';
 import { spotterLink } from '../link';
 import { createFixedStep } from '../loop';
 import { connectRelay, relayUrl, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
+import { qrSvg } from '../qr';
 import { renderRunner } from './render';
 
 const params = new URLSearchParams(location.search);
@@ -23,6 +24,7 @@ const ui = {
   lobby: $('lobby'),
   code: $('code'),
   link: $('link'),
+  qr: $('qr'),
   lobbyStatus: $('lobby-status'),
   countdown: $('countdown'),
   hud: $('hud'),
@@ -66,6 +68,7 @@ function joinRoom(): void {
   const link = spotterLink(location.origin, import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined, roomCode);
   ui.code.textContent = roomCode;
   ui.link.textContent = link;
+  ui.qr.innerHTML = qrSvg(link);
   ui.cornerCode.textContent = `Room ${roomCode}`;
   conn = connectRelay(url, { type: 'join', room: roomCode, role: 'host' }, onMessage, s => {
     relayStatus = s;

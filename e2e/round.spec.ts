@@ -59,3 +59,13 @@ test('the Spotter page says it cannot reach the server when the relay is down', 
   await page.goto('/spotter.html?room=ABCD');
   await expect(page.getByTestId('spotter-status')).toHaveText(/can't reach the game server/i, { timeout: 6000 });
 });
+
+test('the lobby shows a QR code for the Spotter link', async ({ page }) => {
+  await page.goto('/');
+  const qr = page.getByTestId('spotter-qr');
+  await expect(qr).toBeVisible();
+  await expect(qr.locator('svg path')).toHaveAttribute('d', /^M\d/);
+  await expect(page.getByText('Scan to be the Spotter')).toBeVisible();
+  const box = (await qr.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(0.3 * page.viewportSize()!.height);
+});

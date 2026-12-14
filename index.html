@@ -26,6 +26,17 @@
       .label { font-size: clamp(16px, 3vh, 40px); color: var(--dim); letter-spacing: 0.3em; text-transform: uppercase; }
       #code { font-size: clamp(64px, 22vh, 260px); font-weight: 800; letter-spacing: 0.12em; line-height: 1; }
       .link { font-size: clamp(14px, 2.6vh, 34px); color: var(--dim); word-break: break-all; }
+      .join-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2vh 5vw; max-width: 100%; }
+      .join-text { display: flex; flex-direction: column; align-items: center; gap: 2vh; min-width: 0; max-width: 60ch; }
+      .qr-box { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1.2vh; }
+      #qr { width: min(36vh, 80vw); aspect-ratio: 1; }
+      #qr svg { display: block; width: 100%; height: 100%; border-radius: 8px; }
+      /* A portrait window stacks the QR above the code: keep both, but smaller, so the lobby still fits. */
+      @media (max-aspect-ratio: 1/1) {
+        #qr { width: min(30vh, 80vw); }
+        #code { font-size: clamp(48px, 13vh, 200px); }
+      }
+      .qr-box figcaption { font-size: clamp(16px, 3vh, 40px); font-weight: 700; color: var(--go); }
       #link { color: var(--go); }
       #lobby-status { font-size: clamp(20px, 4.5vh, 60px); font-weight: 700; color: var(--dim); }
       #lobby-status.ready { color: var(--core); }
@@ -56,9 +67,17 @@
     <canvas id="view"></canvas>
 
     <section id="lobby" class="panel">
-      <div class="label">Room</div>
-      <div id="code" data-testid="room-code"></div>
-      <div class="link">Spotter, open on your phone: <span id="link" data-testid="spotter-link"></span></div>
+      <div class="join-row">
+        <figure class="qr-box">
+          <div id="qr" data-testid="spotter-qr" role="img" aria-label="QR code with the Spotter link"></div>
+          <figcaption>Scan to be the Spotter</figcaption>
+        </figure>
+        <div class="join-text">
+          <div class="label">Room</div>
+          <div id="code" data-testid="room-code"></div>
+          <div class="link">Or open on your phone: <span id="link" data-testid="spotter-link"></span></div>
+        </div>
+      </div>
       <div id="lobby-status">Waiting for the Spotter…</div>
       <div class="help">
         Runner: move with WASD or the arrow keys. You only see a small circle of light.<br />
