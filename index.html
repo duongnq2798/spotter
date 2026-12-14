@@ -4,8 +4,85 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Spotter</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --bg: #05070c;
+        --text: #f4f6fb;
+        --dim: #9aa6bd;
+        --go: #56b4e9;
+        --core: #f0e442;
+        --danger: #e69f00;
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; }
+      #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+      .panel {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2vh; text-align: center; padding: 4vh 4vw;
+      }
+      .label { font-size: clamp(16px, 3vh, 40px); color: var(--dim); letter-spacing: 0.3em; text-transform: uppercase; }
+      #code { font-size: clamp(64px, 22vh, 260px); font-weight: 800; letter-spacing: 0.12em; line-height: 1; }
+      .link { font-size: clamp(14px, 2.6vh, 34px); color: var(--dim); word-break: break-all; }
+      #link { color: var(--go); }
+      #lobby-status { font-size: clamp(20px, 4.5vh, 60px); font-weight: 700; color: var(--dim); }
+      #lobby-status.ready { color: var(--core); }
+      .help { font-size: clamp(14px, 2.4vh, 30px); color: var(--dim); max-width: 60ch; }
+      #countdown {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        font-size: clamp(96px, 40vh, 480px); font-weight: 800; pointer-events: none; text-shadow: 0 0 40px var(--bg);
+      }
+      #hud {
+        position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6vw;
+        padding: 1.5vh 2vw; font-size: clamp(22px, 5vh, 64px); font-weight: 800; pointer-events: none;
+        background: linear-gradient(transparent, rgba(5, 7, 12, 0.9));
+      }
+      #hud-cores { color: var(--core); }
+      #hud-lives { color: #ff6b5a; letter-spacing: 0.1em; }
+      #corner-code { position: fixed; top: 1.5vh; right: 2vw; font-size: clamp(14px, 2.6vh, 32px); color: var(--dim); font-weight: 700; }
+      #banner {
+        position: fixed; top: 2vh; left: 50%; transform: translateX(-50%); padding: 1.2vh 2.5vw; border-radius: 10px;
+        background: var(--danger); color: #111; font-size: clamp(18px, 3.6vh, 48px); font-weight: 800; text-align: center;
+      }
+      #results { background: rgba(5, 7, 12, 0.82); }
+      #results-reason { font-size: clamp(28px, 7vh, 90px); font-weight: 800; }
+      #results-score { font-size: clamp(48px, 16vh, 200px); font-weight: 800; color: var(--core); line-height: 1; }
+    </style>
   </head>
   <body>
-    <h1>Spotter</h1>
+    <canvas id="view"></canvas>
+
+    <section id="lobby" class="panel">
+      <div class="label">Room</div>
+      <div id="code" data-testid="room-code"></div>
+      <div class="link">Spotter, open on your phone: <span id="link"></span></div>
+      <div id="lobby-status">Waiting for the Spotter…</div>
+      <div class="help">
+        Runner: move with WASD or the arrow keys. You only see a small circle of light.<br />
+        Spotter: you see everything. Shout, and tap the map: on a sentry for danger, anywhere else for go.
+      </div>
+    </section>
+
+    <div id="countdown" hidden></div>
+
+    <div id="hud" hidden>
+      <span id="hud-cores"></span>
+      <span id="hud-lives"></span>
+      <span id="hud-time"></span>
+    </div>
+
+    <div id="corner-code" hidden></div>
+
+    <div id="banner" data-testid="spotter-lost" hidden>Spotter disconnected — open the link again</div>
+
+    <section id="results" class="panel" hidden>
+      <div id="results-reason"></div>
+      <div id="results-score"></div>
+      <div class="help">Press Space to play again</div>
+    </section>
+
+    <script type="module" src="/src/client/runner/main.ts"></script>
   </body>
 </html>

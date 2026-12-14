@@ -1,0 +1,192 @@
+import type { AnyMsg, Phase } from '../../net/protocol';
+import { makeRoomCode } from '../../net/roomCode';
+import { toSnapshot } from '../../net/snapshot';
+import { LIVES, ROUND_SECONDS, TICK } from '../../sim/constants';
+import { addPing } from '../../sim/pings';
+import { createRng } from '../../sim/rng';
+import { buildRound } from '../../sim/round';
+import { createWorld, stepWorld, type World } from '../../sim/world';
+import { flowEvent, initialFlow, COUNTDOWN_SECONDS, type FlowEvent, type FlowState } from '../flow';
+import { readKeyboard } from '../input';
+import { createFixedStep } from '../loop';
+import { connectRelay, relayUrl, type RelayConnection } from '../net';
+import { renderRunner } from './render';
+
+const params = new URLSearchParams(location.search);
+const seedParam = intParam('seed');
+const roundSecondsParam = positiveParam('roundSeconds');
+
+const canvas = document.getElementById('view') as HTMLCanvasElement;
+const $ = (id: string) => document.getElementById(id)!;
+const ui = {
+  lobby: $('lobby'),
+  code: $('code'),
+  link: $('link'),
+  lobbyStatus: $('lobby-status'),
+  countdown: $('countdown'),
+  hud: $('hud'),
+  hudCores: $('hud-cores'),
+  hudLives: $('hud-lives'),
+  hudTime: $('hud-time'),
+  cornerCode: $('corner-code'),
+  banner: $('banner'),
+  results: $('results'),
+  resultsReason: $('results-reason'),
+  resultsScore: $('results-score'),
+};
+
+let flow: FlowState = initialFlow();
+let world: World | null = null;
+let seed = seedParam ?? 0;
+let tickCount = 0;
+let roomCode = '';
+let codeAttempt = 0;
+let conn: RelayConnection | null = null;
+const keys = new Set<string>();
+const fixed = createFixedStep(TICK, 0.25);
+const url = relayUrl(location);
+
+function intParam(name: string): number | null {
+  const v = Number(params.get(name));
+  return params.has(name) && Number.isInteger(v) ? v : null;
+}
+
+function positiveParam(name: string): number | null {
+  const v = Number(params.get(name));
+  return params.has(name) && Number.isFinite(v) && v > 0 ? v : null;
+}
+
+/** Picks a room code and joins the relay as host; a taken code makes a new one. */
+function joinRoom(): void {
+  conn?.close();
+  roomCode = makeRoomCode(createRng(Date.now() + codeAttempt++));
+  const link = `${location.origin}/spotter.html?room=${roomCode}`;
+  ui.code.textContent = roomCode;
+  ui.link.textContent = link;
+  ui.cornerCode.textContent = `Room ${roomCode}`;
+  conn = connectRelay(url, { type: 'join', room: roomCode, role: 'host' }, onMessage);
+}
+
+function onMessage(m: AnyMsg): void {
+  switch (m.type) {
+    case 'joined':
+      // A fresh (or re-made) room never has a spotter in it yet.
+      if (flow.spotterConnected) applyFlow({ type: 'spotter', connected: false });
+      break;
+    case 'error':
+      if (m.reason === 'room-taken') joinRoom();
+      break;
+    case 'peer':
+      if (m.role !== 'spotter') break;
+      applyFlow({ type: 'spotter', connected: m.connected });
+      if (m.connected) {
+        sendRound();
+        sendSnap();
+      }
+      break;
+    case 'tap':
+      if (flow.phase === 'playing' && world) addPing(world, { x: m.x, y: m.y });
+      break;
+    default:
+      break;
+  }
+}
+
+function roundSeconds(): number {
+  return world?.roundSeconds ?? roundSecondsParam ?? ROUND_SECONDS;
+}
+
+function sendRound(): void {
+  conn?.send({ type: 'round', seed, phase: flow.phase, roundSeconds: roundSeconds() });
+}
+
+function sendSnap(): void {
+  if (world) conn?.send({ type: 'snap', s: toSnapshot(world) });
+}
+
+function applyFlow(e: FlowEvent): void {
+  const prev = flow.phase;
+  flow = flowEvent(flow, e);
+  if (flow.phase !== prev) enterPhase(flow.phase);
+  updateOverlay();
+}
+
+function enterPhase(phase: Phase): void {
+  if (phase === 'countdown') {
+    seed = seedParam ?? Math.floor(Math.random() * 0x7fffffff);
+    world = createWorld(buildRound(seed), roundSecondsParam ? { roundSeconds: roundSecondsParam } : undefined);
+    tickCount = 0;
+    sendRound();
+    sendSnap();
+    return;
+  }
+  if (phase === 'lobby') world = null;
+  if (phase === 'results') sendSnap();
+  sendRound();
+}
+
+function tick(): void {
+  applyFlow({ type: 'tick', dt: TICK });
+  if (flow.phase === 'playing' && world) {
+    stepWorld(world, readKeyboard(keys), TICK);
+    if (world.over) applyFlow({ type: 'world-over' });
+  }
+  if ((flow.phase === 'countdown' || flow.phase === 'playing') && ++tickCount % 3 === 0) sendSnap();
+}
+
+function setText(el: HTMLElement, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+function updateOverlay(): void {
+  const p = flow.phase;
+  ui.lobby.hidden = p !== 'lobby';
+  ui.countdown.hidden = p !== 'countdown';
+  ui.hud.hidden = p !== 'countdown' && p !== 'playing';
+  ui.cornerCode.hidden = p === 'lobby';
+  ui.results.hidden = p !== 'results';
+  ui.banner.hidden = !flow.spotterLost;
+  setText(ui.lobbyStatus, flow.spotterConnected ? 'Spotter connected — press Space' : 'Waiting for the Spotter…');
+  ui.lobbyStatus.classList.toggle('ready', flow.spotterConnected);
+  if (p === 'countdown') setText(ui.countdown, String(Math.max(1, Math.ceil(COUNTDOWN_SECONDS - flow.phaseTime))));
+  if (world) {
+    const t = Math.max(0, Math.ceil(world.timeLeft));
+    setText(ui.hudCores, `Cores ${world.score}`);
+    setText(ui.hudLives, '♥'.repeat(world.lives) + '♡'.repeat(Math.max(0, LIVES - world.lives)));
+    setText(ui.hudTime, `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
+    if (p === 'results') {
+      setText(ui.resultsReason, world.over === 'lives' ? 'Out of lives' : 'Time is up');
+      setText(ui.resultsScore, `Score ${world.score}`);
+    }
+  }
+}
+
+function frame(now: number): void {
+  const ticks = fixed.advance((now - last) / 1000);
+  last = now;
+  for (let i = 0; i < ticks; i++) tick();
+  renderRunner(canvas, world, now / 1000);
+  requestAnimationFrame(frame);
+}
+
+const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!e.repeat) applyFlow({ type: 'start' });
+  } else if (MOVE_KEYS.has(e.code)) {
+    e.preventDefault();
+    keys.add(e.code);
+  }
+});
+window.addEventListener('keyup', e => keys.delete(e.code));
+window.addEventListener('blur', () => keys.clear());
+
+if (params.get('debug') === '1') {
+  (window as unknown as { __spotter: unknown }).__spotter = { world: () => world, flow: () => flow };
+}
+
+joinRoom();
+updateOverlay();
+let last = performance.now();
+requestAnimationFrame(frame);
