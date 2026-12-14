@@ -2,9 +2,9 @@
 
 **One player runs blind. One player sees everything. Talk.**
 
-Spotter is a 90-second, two-player mini game made for an esports booth. The Runner stands at the big screen and sees only a small circle of light around their character. The Spotter scans a code with their own phone and sees the whole arena: patrolling sentries, the cores to collect, the hazards. The Spotter cannot move anything. They can only shout, and tap the map to drop pings on the Runner's screen.
+Spotter is a 90-second, two-player mini game made for an esports booth. The Runner stands at the big screen and sees only a small circle of light around their character. The Spotter opens a link (or types a 4-character room code) on their own phone and sees the whole arena: the patrolling sentries with their lines of sight, and the cores to collect. The Spotter cannot move anything. They can only shout, and tap the map to drop pings on the Runner's screen.
 
-Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress.
+Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Work in progress: this is the one-machine prototype. Joining by QR code, a hosted version, a solo mode with a bot Spotter, sound and a leaderboard are planned, not built yet.
 
 ## Play it on one computer and a phone
 
@@ -14,7 +14,7 @@ npm run dev
 ```
 
 1. Open http://localhost:5173 on the computer: this is the big screen. It shows a room code and a Spotter link.
-2. On a phone connected to the **same Wi-Fi**, open the Spotter link (or type the code on the Spotter page). If the link starts with the wrong address, stop and run `SPOTTER_HOST=<this computer's LAN IP> npm run dev`. Windows may ask to let Node.js through the firewall on private networks; phones cannot join until it does.
+2. On a phone connected to the **same Wi-Fi**, open the Spotter link (or type the code on the Spotter page). If the link starts with the wrong address, stop and start again with the right one: in PowerShell `$env:SPOTTER_HOST='192.168.x.y'; npm run dev` (in PyCharm, add `SPOTTER_HOST` to the environment of the `Spotter: dev` run configuration). Windows may ask to let Node.js through the firewall on private networks; phones cannot join until it does.
 3. When the big screen says "Spotter connected", the Runner presses **Space**. Move with **WASD** or the **arrow keys**.
 4. The Spotter shouts and taps the map: tap a sentry for "danger", the floor for "go".
 
@@ -34,4 +34,4 @@ In PyCharm the same commands are the shared run configurations `Spotter: dev`, `
 
 ## Licence
 
-MIT. All art and sound are original to this project.
+MIT. All art is drawn in code for this project. There is no sound yet; when it comes, it will be synthesised in code.

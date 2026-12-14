@@ -1,6 +1,6 @@
 # Prompts for the Air agent
 
-The prompts for the Claude Agent in JetBrains Air (inside Rider), word for word. Each entry says whether it has been sent. What happened in each session, and the review of each Air commit by Claude Code, is recorded below the prompt once it has run.
+The prompts for the Claude Agent in JetBrains Air (inside PyCharm), word for word. Each entry says whether it has been sent. What happened in each session, and the review of each Air commit by Claude Code, is recorded below the prompt once it has run.
 
 Plan 1 (`docs/superpowers/plans/2026-12-14-spotter-plan-1-prototype.md`) splits the work: Claude Code in the Claude desktop app did Task 1 (commit `ce4b7e8`) and does Tasks 6, 7 and 10; Air does Tasks 2–5, 8 and 9.
 
