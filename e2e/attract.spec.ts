@@ -23,7 +23,8 @@ test('an idle lobby plays a silent demo under the QR code, and a phone joining e
   const phone = await (await browser.newContext()).newPage();
   await phone.goto(`/spotter.html?room=${code}`);
   await expect(runner.getByText('Spotter connected — press Space')).toBeVisible();
-  expect(await runner.evaluate(() => (window as unknown as Debug).__spotter.demo())).toBe(false);
+  // The demo stops on the next simulation tick (1/60 s) after the phone joins.
+  await expect.poll(() => runner.evaluate(() => (window as unknown as Debug).__spotter.demo()), { timeout: 1000 }).toBe(false);
   await expect(runner.getByTestId('demo-tag')).toBeHidden();
 });
 

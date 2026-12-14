@@ -26,6 +26,7 @@ import { spotterLink } from '../link';
 import { createFixedStep } from '../loop';
 import { connectRelay, relayUrl, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
 import { keepCode } from '../liveness';
+import { isKeyMessage, keyChannelName, oneDeviceLink } from '../keyRelay';
 import { qrSvg } from '../qr';
 import { createSpeaker } from '../speech';
 import { renderRunner } from './render';
@@ -108,7 +109,8 @@ function joinRoom(): void {
   const link = spotterLink(location.origin, import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined, roomCode);
   ui.code.textContent = roomCode;
   ui.link.textContent = link;
-  ui.oneDevice.href = link;
+  ui.oneDevice.href = oneDeviceLink(location.origin, roomCode);
+  listenForSpotterKeys(roomCode);
   ui.qr.innerHTML = qrSvg(link);
   ui.cornerCode.textContent = `Room ${roomCode}`;
   connectHost();
@@ -327,28 +329,61 @@ function frame(now: number): void {
 }
 
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
-window.addEventListener('keydown', e => {
+/**
+ * Handles one Runner key, pressed here or passed on by a Spotter window on this computer. Returns whether the key is
+ * the game's, so the page's own handler can stop the browser from scrolling.
+ */
+function pressKey(code: string, repeat: boolean): boolean {
   attract = attractEvent(attract, { type: 'input' });
   if (demo) {
     demo = null;
     updateOverlay();
   }
-  if (e.code === 'Space') {
-    e.preventDefault();
-    if (!e.repeat) applyFlow({ type: 'start' });
-  } else if (e.code === 'KeyB') {
-    if (!e.repeat) applyFlow({ type: 'start-solo' });
-  } else if (e.code === 'KeyM') {
-    if (!e.repeat) {
+  if (code === 'Space') {
+    if (!repeat) applyFlow({ type: 'start' });
+    return true;
+  }
+  if (code === 'KeyB') {
+    if (!repeat) applyFlow({ type: 'start-solo' });
+  } else if (code === 'KeyM') {
+    if (!repeat) {
       speaker.setMuted(!speaker.muted());
       ui.hudMute.hidden = !speaker.muted();
     }
-  } else if (MOVE_KEYS.has(e.code)) {
-    e.preventDefault();
-    keys.add(e.code);
+  } else if (MOVE_KEYS.has(code)) {
+    keys.add(code);
+    return true;
   }
+  return false;
+}
+
+window.addEventListener('keydown', e => {
+  if (pressKey(e.code, e.repeat)) e.preventDefault();
 });
 window.addEventListener('keyup', e => keys.delete(e.code));
+
+/**
+ * Two players on one computer: the Spotter's window takes the keyboard focus with every click on its map, so it
+ * passes the Runner's keys back over a same-origin channel for this room.
+ */
+let keyChannel: BroadcastChannel | null = null;
+ui.oneDevice.addEventListener('click', e => {
+  if (window.open(ui.oneDevice.href, `spotter-${roomCode}`, 'popup,width=900,height=640')) e.preventDefault();
+});
+
+function listenForSpotterKeys(code: string): void {
+  keyChannel?.close();
+  keyChannel = null;
+  if (typeof BroadcastChannel === 'undefined') return;
+  keyChannel = new BroadcastChannel(keyChannelName(code));
+  keyChannel.onmessage = e => {
+    const m: unknown = e.data;
+    if (!isKeyMessage(m)) return;
+    if (m.code === '*') keys.clear();
+    else if (m.down) pressKey(m.code, m.repeat);
+    else keys.delete(m.code);
+  };
+}
 window.addEventListener('blur', () => keys.clear());
 
 if (params.get('debug') === '1') {

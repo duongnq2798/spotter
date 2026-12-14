@@ -74,9 +74,31 @@ test('the lobby shows a QR code for the Spotter link', async ({ page }) => {
 
 test('the lobby offers the Spotter view in a new window, for two players on one computer', async ({ page }) => {
   await page.goto('/');
-  const link = (await page.getByTestId('spotter-link').textContent())!.trim();
+  const code = (await page.getByTestId('room-code').textContent())!.trim();
   const a = page.getByTestId('one-device-link');
   await expect(a).toBeVisible();
-  await expect(a).toHaveAttribute('href', link);
+  // This computer's own address (the phone link may name a LAN address), marked to pass the Runner's keys on.
+  await expect(a).toHaveAttribute('href', new URL(`/spotter.html?room=${code}&one=1`, page.url()).href);
   await expect(a).toHaveAttribute('target', '_blank');
+});
+
+test('one computer: keys pressed in the Spotter window still drive the Runner', async ({ page }) => {
+  await page.goto('/?seed=7&roundSeconds=20&debug=1');
+  const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByTestId('one-device-link').click()]);
+  await expect(page.getByText('Spotter connected — press Space')).toBeVisible();
+  // The Spotter window has the focus now (its player just clicked it); Space there starts the round.
+  await popup.mouse.click(5, 5);
+  await popup.keyboard.press('Space');
+  await page.waitForFunction(() => (window as unknown as Debug).__spotter.flow().phase === 'playing', null, { timeout: 6000 });
+  type W = { runner: { pos: { x: number; y: number } } };
+  const x = () => page.evaluate(() => ((window as unknown as Debug).__spotter.world() as unknown as W).runner.pos.x);
+  const y = () => page.evaluate(() => ((window as unknown as Debug).__spotter.world() as unknown as W).runner.pos.y);
+  const before = { x: await x(), y: await y() };
+  await popup.keyboard.down('KeyD');
+  await popup.keyboard.down('KeyS');
+  await page.waitForTimeout(700);
+  await popup.keyboard.up('KeyD');
+  await popup.keyboard.up('KeyS');
+  const after = { x: await x(), y: await y() };
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(40);
 });

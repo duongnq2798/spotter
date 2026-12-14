@@ -7,6 +7,7 @@ import { fitCanvas } from '../draw';
 import { fitArena, screenToWorld, type Fit, type Insets } from '../fit';
 import { shouldReconnect } from '../liveness';
 import { connectRelay, relayUrl, retryDelay, UNREACHABLE_TEXT, type RelayConnection, type RelayStatus } from '../net';
+import { isKeyMessage, keyChannelName, RUNNER_KEYS, type KeyMessage } from '../keyRelay';
 import { landscapeHint } from '../orientation';
 import { keepAwake } from '../wake';
 import { LOCAL_RING_SECONDS, renderSpotter, type LocalRing } from './render';
@@ -220,11 +221,33 @@ form.addEventListener('submit', e => {
 });
 
 const fromUrl = (new URLSearchParams(location.search).get('room') ?? '').trim().toUpperCase();
+/** Read before `start` rewrites the address bar. */
+const oneDevice = new URLSearchParams(location.search).get('one') === '1';
 if (isRoomCode(fromUrl)) {
   start(fromUrl);
 } else {
   form.hidden = false;
   setStatus('Enter the room code from the big screen');
   input.focus();
+}
+
+/**
+ * Opened from the big screen's "two players, one computer" link (`one=1`): clicking the map gives this window the
+ * keyboard, so the Runner's keys are passed back to the big screen in the same browser.
+ */
+if (oneDevice && isRoomCode(fromUrl) && typeof BroadcastChannel !== 'undefined') {
+  const keys = new BroadcastChannel(keyChannelName(fromUrl));
+  const send = (m: KeyMessage): void => {
+    if (isKeyMessage(m)) keys.postMessage(m);
+  };
+  window.addEventListener('keydown', e => {
+    if (e.target instanceof HTMLInputElement || !RUNNER_KEYS.has(e.code)) return;
+    e.preventDefault();
+    send({ type: 'spotter-key', code: e.code, down: true, repeat: e.repeat });
+  });
+  window.addEventListener('keyup', e => {
+    if (RUNNER_KEYS.has(e.code)) send({ type: 'spotter-key', code: e.code, down: false, repeat: false });
+  });
+  window.addEventListener('blur', () => send({ type: 'spotter-key', code: '*', down: false, repeat: false }));
 }
 requestAnimationFrame(frame);

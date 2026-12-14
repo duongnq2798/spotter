@@ -25,7 +25,7 @@ npm run dev
 ## No second player, or no phone
 
 - **Solo:** in the lobby, with no phone connected, press **B** to play with a bot Spotter. It sees the whole map, drops pings by the same rules as a person (at most 3, each fading after 3 s) and calls out "Left", "Right", "Up", "Down", "Wait!" and "Go" with the browser's built-in voice. **M** mutes it. Solo works even when the relay cannot be reached. A phone that joins during a solo round only watches.
-- **Two players, one computer:** click "Open the Spotter view in a new window" in the lobby and put that window on a second screen (or side by side).
+- **Two players, one computer:** click "Open the Spotter view in a new window" in the lobby and put that window on a second screen (or side by side). Clicking the map moves the keyboard to that window, so it passes the Runner's keys (WASD, arrows, Space) back to the big screen: the Runner keeps moving while the Spotter pings.
 
 ## After the round, and when nobody is playing
 
