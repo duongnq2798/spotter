@@ -69,8 +69,9 @@ Understood in seconds: "You can't see. They can. Talk."
 6. Original look and sound: geometric art made for this game, sound effects synthesised in code, no music by
    anyone else.
 7. Gamepad support (booths usually have controllers) and keyboard support.
-8. Built with JetBrains Rider (covered by the owner's All Products Pack licence, redeemed 2026-12-11), with
-   JetBrains Air (Claude Agent) as the AI workflow, every Air prompt saved word for word in the repo.
+8. Built in a JetBrains IDE with JetBrains Air (Claude Agent) as the AI workflow, every Air prompt saved word for
+   word in the repo. Planned as Rider; on 2026-12-14 the owner chose PyCharm 2026.3 (already installed, covered by
+   the All Products Pack licence) instead of installing Rider. The approach below does not depend on the IDE.
 
 ## Non-goals
 
@@ -130,7 +131,7 @@ The owner asked for the strongest option and handed the choice to Claude; A is C
 ## How the work is split between AI tools
 
 Same honest mixed workflow as Sightline: Claude Code (desktop app) writes the design, the plan, the project
-skeleton and reviews; well-scoped tasks are handed to Claude Agent in JetBrains Air inside Rider as prompts the
+skeleton and reviews; well-scoped tasks are handed to Claude Agent in JetBrains Air inside PyCharm as prompts the
 owner runs, each saved word for word in `docs/air/PROMPTS.md` and logged with its commits. Every commit made in
 Air is reviewed afterwards by Claude Code. The write-up (`AI_SHOWCASE.md`) names which tool did what; nothing is
 credited to a tool that did not do it.

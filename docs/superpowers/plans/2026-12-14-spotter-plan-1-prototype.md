@@ -6,7 +6,7 @@
 
 **Architecture:** The Runner page (big screen) runs an authoritative, deterministic simulation at a fixed 60 Hz tick from a seed. The Spotter page rebuilds the same arena from the seed, receives compact snapshots about 20 times a second, and sends taps; the Runner turns taps into pings. A tiny Node WebSocket relay pairs the two pages by a 4-character room code and only forwards messages; its room logic is transport-free so Plan 2 can reuse it in a hosted relay.
 
-**Tech Stack:** TypeScript (strict), Vite (multi-page), HTML Canvas 2D, Node 24, `ws`, `tsx`, Vitest, Playwright. Edited in JetBrains Rider.
+**Tech Stack:** TypeScript (strict), Vite (multi-page), HTML Canvas 2D, Node 24, `ws`, `tsx`, Vitest, Playwright. Edited in JetBrains PyCharm (owner's choice on 2026-12-14; Rider is not installed).
 
 **Spec:** `docs/superpowers/specs/2026-12-14-spotter-design.md`
 
@@ -44,9 +44,9 @@
 
 ---
 
-### Task 0 (owner): Install Rider
+### Task 0 (owner): IDE
 
-- [ ] Install JetBrains Rider through JetBrains Toolbox (the All Products Pack licence covers it) and sign in with the JetBrains account. Nothing to commit. Claude Code can do Task 1 before this is done; Air tasks need it.
+- [x] Changed on 2026-12-14: the owner opened the project in PyCharm 2026.3 (already installed) and runs Air there instead of installing Rider. Nothing to commit.
 
 ### Task 1: Project skeleton and seeded random
 
@@ -445,12 +445,12 @@ test('a second spotter on the same code sees room full', async ({ browser }) => 
 ```
 
 - [ ] **Step 2:** `npx playwright install chromium`, then `npm run e2e`. Expected: FAIL (no dev script yet).
-- [ ] **Step 3:** Implement `scripts/dev.mjs` and the run configurations (npm-type configurations for `dev`, `test`, `e2e`, `build`, so Rider shows them in the Run menu).
+- [ ] **Step 3:** Implement `scripts/dev.mjs` and the run configurations (npm-type configurations for `dev`, `test`, `e2e`, `build`, so PyCharm shows them in the Run menu).
 - [ ] **Step 4:** `npm test`, `npm run build`, `npm run e2e`. Expected: all PASS.
-- [ ] **Step 5:** Commit `Dev command, end-to-end round test, Rider run configurations`.
+- [ ] **Step 5:** Commit `Dev command, end-to-end round test, IDE run configurations`.
 
 ### Task 11 (owner + Claude): Fun check — milestone gate, 2026-12-21
 
-- [ ] Owner runs `npm run dev` in Rider, opens the Runner page on the computer and the Spotter link on their phone over the same Wi-Fi, and plays at least 3 rounds (with someone else as Runner or Spotter if possible).
+- [ ] Owner runs `npm run dev` in PyCharm, opens the Runner page on the computer and the Spotter link on their phone over the same Wi-Fi, and plays at least 3 rounds (with someone else as Runner or Spotter if possible).
 - [ ] Claude writes `docs/PLAYTEST.md` from what the owner reports: who played, how many rounds, what was fun, what was not, measured feel of ping delay. Only what actually happened.
 - [ ] Owner and Claude decide tuning changes or a change of direction before Plans 2–4 are written. Commit `docs/PLAYTEST.md`.
