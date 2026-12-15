@@ -2,7 +2,6 @@
 
 Paste each section into the matching Devpost field. Numbers come from the repository on 2026-12-15: `npm test` (206),
 `npm run e2e` (52), `docs/air/PROMPTS.md` and `git log` (Air prompts and commits), and `docs/PLAYTEST.md` (playtests).
-The repository link is filled in once the repository is public.
 
 **Project name:** Spotter
 
@@ -13,7 +12,7 @@ the Spotter on a phone sees the whole arena and can only call and ping.
 
 **Play it:** https://spotter.maatonbase.workers.dev (a big screen with a keyboard, and any phone)
 
-**Repository:** (the GitHub link, once public)
+**Repository:** https://github.com/duongnq2798/spotter
 
 **Video:** https://youtu.be/2cW0z90VSvQ
 
