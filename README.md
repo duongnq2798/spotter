@@ -8,7 +8,7 @@ Spotter is a 90-second, two-player mini game made for an esports booth. The Runn
 
 Entry for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game). Two people can play it on one network or online, and the phone joins by scanning a QR code; one person can play alone with a bot Spotter. It has sound effects made in code, gamepad support and a leaderboard on the big screen. Not yet played at a real event.
 
-**Demo video:** see [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for the script and [`video/`](video/) for how it is made. **How AI built it, and how that was checked:** [`AI_SHOWCASE.md`](AI_SHOWCASE.md).
+**Demo video:** [youtu.be/2cW0z90VSvQ](https://youtu.be/2cW0z90VSvQ) (2:36). See [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for the script and [`video/`](video/) for how it is made. **How AI built it, and how that was checked:** [`AI_SHOWCASE.md`](AI_SHOWCASE.md).
 
 ## Play it on one computer and a phone
 

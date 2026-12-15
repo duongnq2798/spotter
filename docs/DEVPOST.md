@@ -2,8 +2,7 @@
 
 Paste each section into the matching Devpost field. Numbers come from the repository on 2026-12-15: `npm test` (206),
 `npm run e2e` (52), `docs/air/PROMPTS.md` and `git log` (Air prompts and commits), and `docs/PLAYTEST.md` (playtests).
-Two fields are filled only when they exist: the repository link (once the owner makes the repository public) and
-the video link (once the owner uploads it).
+The repository link is filled in once the repository is public.
 
 **Project name:** Spotter
 
@@ -16,7 +15,7 @@ the Spotter on a phone sees the whole arena and can only call and ping.
 
 **Repository:** (the GitHub link, once public)
 
-**Video:** (the YouTube link, once uploaded)
+**Video:** https://youtu.be/2cW0z90VSvQ
 
 ---
 
