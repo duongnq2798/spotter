@@ -16,6 +16,9 @@ the Spotter on a phone sees the whole arena and can only call and ping.
 
 **Video:** https://youtu.be/2cW0z90VSvQ
 
+**Submitted:** 2026-12-15, on the owner's word in chat: https://devpost.com/software/spotter-9ae5xi (Category 3 (Event Mini
+Game), bonus prize: yes, with `AI_SHOWCASE.md`). The submission can be edited until the deadline.
+
 ---
 
 ## Inspiration
