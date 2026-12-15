@@ -1,0 +1,53 @@
+{
+  "voice": "Eric - Smooth, Trustworthy (cjVigY5qzO86Huf0OWal)",
+  "model": "eleven_v3",
+  "note": "The script of docs/DEMO_SCRIPT.md. Every fact is in the repository on 2026-12-15 (tests: npm test 206, npm run e2e 52; Air: docs/air/PROMPTS.md and git log; playtests: docs/PLAYTEST.md). 'say' is the text sent to the voice where the written form would be read wrongly; captions use 'text'.",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "At an esports event, most people in the hall are watching, not playing. Spotter is a two-player game about the skill that wins rounds on stage: comms."
+    },
+    {
+      "id": "join",
+      "text": "One player takes the big screen as the Runner. The other scans the code and becomes the Spotter. No app and no account: the phone opens a web page and joins the room."
+    },
+    {
+      "id": "split",
+      "text": "The Runner sees only a circle of light. The Spotter's phone shows the whole arena: every sentry, every vision cone, every core. The Spotter can't move anything. They can only talk, and tap."
+    },
+    {
+      "id": "pings",
+      "text": "Tap a sentry, and the Runner sees a danger ping. Tap the floor, and it's a go ping. Three at most, each gone after three seconds. Get seen, and you freeze and lose a life. Three lives, 90 seconds, as many cores as you can grab.",
+      "say": "Tap a sentry, and the Runner sees a danger ping. Tap the floor, and it's a go ping. Three at most, each gone after three seconds. Get seen, and you freeze and lose a life. Three lives, ninety seconds, as many cores as you can grab."
+    },
+    {
+      "id": "ramp",
+      "text": "The rounds in this video are played by the game's own bots on the live site: a scripted gamepad on the big screen, scripted taps on the phone. The arena gets harder as the clock runs down: sentries speed up, and two more patrols join in."
+    },
+    {
+      "id": "results",
+      "text": "When the round ends, the big screen replays it from above, so the crowd sees what the Spotter saw. A score that makes the board gets arcade initials: three letters, and nothing else is stored."
+    },
+    {
+      "id": "solo",
+      "text": "No partner? Press B, and a bot Spotter takes the phone's job, calling directions out loud, with a caption for every call."
+    },
+    {
+      "id": "attract",
+      "text": "And when nobody is playing, the screen runs a silent demo round, to pull the next pair in."
+    },
+    {
+      "id": "booth",
+      "text": "It's made for a booth: keyboard or gamepad, sound effects synthesised in code, and the event's colours in one theme file. I played it on my phone over mobile data: smooth, and the pings arrive fast."
+    },
+    {
+      "id": "built",
+      "text": "Under the hood, the rules are a deterministic simulation in TypeScript, 60 steps a second, and a Cloudflare Durable Object relays each room. 206 unit tests and 52 browser tests. I built it with Claude Code and the Claude Agent in JetBrains Air: six prompts, thirteen commits, each one reviewed outside the IDE.",
+      "say": "Under the hood, the rules are a deterministic simulation in TypeScript, sixty steps a second, and a Cloudflare Durable Object relays each room. Two hundred and six unit tests, and fifty-two browser tests. I built it with Claude Code and the Claude Agent in JetBrains Air: six prompts, thirteen commits, each one reviewed outside the I D E."
+    },
+    {
+      "id": "outro",
+      "text": "Spotter. One sees everything. One runs it. Play it now, on any big screen and any phone."
+    }
+  ]
+}
