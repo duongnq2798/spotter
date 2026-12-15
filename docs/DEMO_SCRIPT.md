@@ -38,6 +38,7 @@ mobile data, "chạy mượt, ping nhanh" ("runs smoothly, pings are fast"), in 
 
 ## Notes
 
+- The owner watched the render (`video/out/spotter-demo.mp4`, 2:36) on 2026-12-15 and approved it: "Video ổn".
 - "I played it on my phone over mobile data" is the owner's own test (PLAYTEST section 4). The video shows no
   person playing and does not suggest one.
 - No Cloud9, Riot or other third-party name, logo, art or music appears. The hackathon is not named in the video.
