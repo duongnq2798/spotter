@@ -10,7 +10,7 @@ Short notes for putting Spotter on a big screen at an event. Spotter has not bee
 
 ## Set up
 
-1. Start it with one command: `npm run dev` (see the README, "Play it on one computer and a phone", for the right address, the Windows firewall rule and the hotspot fallback). If the venue has internet, the hosted link (https://spotter.maatonbase.workers.dev) needs none of that.
+1. Start it with one command: `npm run dev` (see [the README](../README.md#phones-on-your-own-network) for the right address, the Windows firewall rule and the hotspot fallback). If the venue has internet, the hosted link (https://spotter.maatonbase.workers.dev) needs none of that.
 2. Open the big screen page and press **F11** for full screen. Press any key once, so the browser allows sound.
 3. Leave it. With nobody playing, the lobby shows the QR code and the leaderboard, and after 20 seconds it plays a silent demo round under them.
 

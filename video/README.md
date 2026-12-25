@@ -38,6 +38,7 @@ npm run render                                    # out/spotter-demo.mp4
 | Path | What |
 |---|---|
 | `scripts/capture.mjs` | Records the big screen and the phone with the DevTools screencast and encodes them with ffmpeg; writes `public/captures/manifest.json` with event times and the runner's track |
+| `scripts/stills.mjs` | Still pictures of the big screen, the phone, the replay, the initials and the board for the README and Devpost, played by the same bots on the live site; writes `out/stills/` |
 | `scripts/bots.ts` | The game's bots and the phone's tap mapping, bundled by esbuild into the recorded pages |
 | `scripts/tts.py` | Voice Eric, model eleven_v3; `say` is the spelling sent to the voice where the written form reads wrongly |
 | `scripts/music.py` | The instrumental bed, from Eleven Music, and the prompt it came from |

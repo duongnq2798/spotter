@@ -30,6 +30,9 @@ Round 90 s; 3 lives; at most 3 live pings, each fades after 3 s; tap on a sentry
 | `src/net/` | message protocol, validation, snapshots, room codes |
 | `src/client/` | browser pages: Runner (big screen) and Spotter (phone); flow, attract mode, leaderboard, initials, speech, sound, gamepad, theme |
 | `docs/BOOTH.md` | short notes for running it at a booth |
+| `docs/HOW_TO_PLAY.md`, `docs/ARCHITECTURE.md`, `docs/PROTOCOL.md`, `docs/DEVELOPMENT.md` | guides; keep them in step with the code |
+| `docs/diagrams/` | the README diagrams and the script that draws them |
+| `docs/submission/devpost/` | thumbnail, gallery, judge guide and field texts for Devpost |
 | `server/` | relay: transport-free relay core and room logic, and the Node WebSocket host |
 | `worker/` | hosted relay: Cloudflare Worker (serves the build, routes `/ws`) and the room Durable Object |
 | `tests/` | Vitest unit tests; `e2e/` Playwright tests |

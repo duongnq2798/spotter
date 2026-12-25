@@ -11,3 +11,4 @@ playwright-report/
 .idea/shelf/
 .claude/
 .wrangler/
+__pycache__/
