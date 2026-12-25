@@ -38,7 +38,7 @@ Saved, then read back on the page. Status SUBMITTED, 5/5 steps.
 |---|---|
 | Thumbnail | New cover, saved |
 | Story | Saved, 9,083 characters, "Start here" links on top, no broken image on the public page |
-| Gallery | 8 pictures with captions. The 4 old ones were deleted on 2026-12-25 at the owner's request; the originals are in `video/out/gallery/` (git-ignored, on the owner's computer) |
+| Gallery | 8 pictures with captions. The 4 old ones were deleted on 2026-12-25 at the owner's request, and the public page was read back: 8 pictures and the video; the originals are in `video/out/gallery/` (git-ignored, on the owner's computer) |
 | Additional info | Saved: existed-before, testing, technology, methodology, AI tools, `Spotter-judge-guide.pdf` |
 | "Describe your contribution" (public) | Saved; written in the owner's voice, the owner has not confirmed the wording yet |
 | Name, tagline, tags, links, video, category, eligibility, other choices | Left as they were |
@@ -56,8 +56,7 @@ Not saved or not verified: nothing known.
 ## What is left
 
 1. If the owner wants the contribution text changed, edit it on the public page and in `docs/DEVPOST.md`.
-2. Look at the public page once: it should show 8 pictures. The first of the 4 deletions was seen to work in the form. The other 3 were clicked the same way, but Cloudflare's check then blocked the page, so they were not read back.
-3. Entries can be edited until 2027-01-13 02:00 GMT+7.
+2. Entries can be edited until 2027-01-13 02:00 GMT+7.
 
 ## Tests, as run on 2026-12-25
 
