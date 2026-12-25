@@ -8,7 +8,7 @@
 |---|---|---|
 | Playtest kit for the owner, in Vietnamese | `docs/PLAYTEST_KIT_VI.md` | Done |
 | First minute, played by scripts as a new pair and solo | `docs/PLAYTEST.md`, section 11 | Done |
-| Three fixes from it | `index.html`, `spotter.html`, both `main.ts` | Tested and pushed, **not deployed** |
+| Three fixes from it | `index.html`, `spotter.html`, both `main.ts` | Live since 2026-12-25, version `47334ff7` (`docs/PLAYTEST.md`, section 12) |
 | Video segment with real players | `docs/VIDEO_PLAN.md`, `video/human.json`, `video/src/Human.tsx` | Planned; built with placeholders and switched off |
 | What to change after the playtest | `docs/AFTER_PLAYTEST.md` | Checklist, nothing filled in |
 
@@ -18,12 +18,11 @@ The fixes: the lobby names the goal and what costs a life; the waiting phone tel
 
 **For the owner to decide:**
 
-1. Deploy the three fixes before the playtest? Then the pairs play the version the entry will show. Until then the live site is behind the repository.
-2. Switchback: a Runner who stands still is seen after 4.3 s. Give the first seconds of a round some safety?
-3. A life can go at the moment the freeze ends, if the sentry is still looking (11% of lost lives with bots). Add a moment of safety?
-4. "Press Space to play again" needs a second Space in the lobby. Start the next round at once?
+1. Switchback: a Runner who stands still is seen after 4.3 s. Give the first seconds of a round some safety?
+2. A life can go at the moment the freeze ends, if the sentry is still looking (11% of lost lives with bots). Add a moment of safety?
+3. "Press Space to play again" needs a second Space in the lobby. Start the next round at once?
 
-Points 2 to 4 change how the game feels, so the playtest should come first.
+These points change how the game feels, so the playtest should come first.
 
 **Published text is behind on one number.** There are 58 browser tests; the Devpost page, `docs/DEVPOST.md`, the judge guide PDF and the video say 52. The places are in `docs/AFTER_PLAYTEST.md`, section 3.
 
@@ -53,7 +52,7 @@ design Claude Code wrote. Only the owner can say if the sentence is right; it wa
 
 - Branch `plan-5-submit`; `main` is fast-forwarded to it.
 - `0e1538d`: README with diagrams, four guides, Devpost text, pictures, judge guide PDF. `cc4c34c`: a list in the story where Devpost cannot draw a table, PDF rebuilt.
-- The live site is `a6f659e2`. The three fixes of the third session are not on it. The published video is unchanged.
+- The live site is `47334ff7`, built from `89249df`, with the three fixes of the third session. To go back: `npx wrangler rollback a6f659e2-51fa-4731-8525-b584532b0aa8`, only on the owner's word. The published video is unchanged.
 
 ## Devpost (submission `1346703-spotter`, <https://devpost.com/software/spotter-9ae5xi>)
 

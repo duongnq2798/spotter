@@ -122,10 +122,21 @@ No person has played this version yet, as far as is recorded.
 
 The pair's round ended after 37 seconds with 1 core. That is how a script that never warns of sentries plays, not a measure of people.
 
-**Changed after this, not deployed yet:** the lobby names the goal and what costs a life; the waiting phone tells the Spotter their job and, when upright, to turn it sideways; both screens say when a sentry saw the Runner. Three browser tests cover this, on both relays.
+**Changed after this, and deployed the same day (section 12):** the lobby names the goal and what costs a life; the waiting phone tells the Spotter their job and, when upright, to turn it sideways; both screens say when a sentry saw the Runner. Three browser tests cover this, on both relays.
 
 **Measured in the simulation only (seeds 1-60), left as it is for the owner to decide:**
 
 - A Runner who stands still at the start of Switchback is seen after 4.3 seconds, in all 26 of its rounds. In the other two arenas (34 rounds) a Runner who stands still is never seen.
 - With both bots playing, 19 of 175 lost lives (11%) came at the moment the freeze ended, because the sentry was still looking. 58 of 60 rounds ended on lives, half of them within 47 seconds.
 - From the code: after a round, "Press Space to play again" goes to the lobby, and a second Space starts the round.
+
+## 12. Deploy of the first-minute fixes (2026-12-25, Claude Code, automated)
+
+With the owner's approval, the build at commit `89249df` was deployed to the same URL (version `47334ff7`; the one before it is `a6f659e2`). It holds the three changes named in section 11.
+
+- The two pages and the three live scripts are byte-for-byte the same as the local build.
+- 26 of the repository's browser tests ran against the live site, three at a time, on the owner's laptop. 23 passed, among them the goal in the lobby, the Spotter's job on the waiting phone, the reason for a lost life on both screens, and solo.
+- 3 failed in that run: a new phone replacing a silent one, a Runner whose link blips, and mashing Space. Each passed when run alone. Repeated later, mashing Space failed two more times; in the one failure that left a picture, the round had only just started and nothing had been pressed. Other programs were using the whole CPU and the connection was uneven at the time.
+- So mashing was also measured directly, with stalls of the machine recorded: 6 solo rounds, a press every 125 ms for two seconds. Nothing was saved, and there were no page errors. The link-blip test passed two more times alone (about 30 seconds each, pairing included); two other repeats were cut off by a time limit set for the run and count for nothing.
+
+No person has played this version yet, as far as is recorded.

@@ -4,7 +4,7 @@ A checklist. No result is written here or anywhere else before it has happened. 
 
 ## 1. First: write down what happened
 
-- [ ] `docs/PLAYTEST.md`, a new section "12. Two people play": the date, the place in general words, the live version, the devices, how many pairs, whether they knew each other or the game.
+- [ ] `docs/PLAYTEST.md`, a new section "13. Two people play": the date, the place in general words, the live version, the devices, how many pairs, whether they knew each other or the game.
 - [ ] One table: pair, round, who ran, score, how it ended, whether they talked.
 - [ ] Exact words, in Vietnamese with a translation. People are "A1", "B1", never by name.
 - [ ] Where they got stuck, for how long, and what help they were given.
