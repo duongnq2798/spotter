@@ -29,7 +29,7 @@ Submitted on 2026-12-15 on the owner's word. It can be edited until the deadline
 | [7](submission/devpost/gallery/7-architecture.png) | The big screen runs the game. The relay only passes messages. |
 | [8](submission/devpost/gallery/8-data-flow.png) | One tap on its way to the big screen, and the picture on its way back. |
 
-The four pictures from the first version of the entry (split view, solo, danger ping, initials) are still there, after these eight.
+These eight are the whole gallery. The four pictures from the first version of the entry were deleted on 2026-12-25.
 
 ## Story
 
