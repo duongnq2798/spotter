@@ -21,7 +21,7 @@ In PyCharm, or any JetBrains IDE with Node.js support, the shared run configurat
 | `npm run dev` | Pages on port 5173 and the relay on port 8787, in one process |
 | `npm test` | 206 unit tests (Vitest) |
 | `npm run build` | Type-checks everything, then builds the pages into `dist/` |
-| `npm run e2e` | 52 browser tests (Playwright). Starts both setups itself, so ports 5173, 8787 and 8788 must be free |
+| `npm run e2e` | 58 browser tests (Playwright). Starts both setups itself, so ports 5173, 8787 and 8788 must be free |
 | `npm run hosted` | The Cloudflare version on this computer, at http://127.0.0.1:8788. No account needed |
 
 ## Tests

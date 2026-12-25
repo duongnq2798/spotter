@@ -1,0 +1,11 @@
+{
+  "note": "The segment with real players, planned in docs/VIDEO_PLAN.md. Off until the footage exists. Fill it only from what was filmed and said, and only with people who gave permission. 'file' is under public/human/ (git-ignored); 'from' is seconds into that file. 'screen' is an optional recording of the laptop, shown as an inset. 'quote' is the exact words, 'english' their translation.",
+  "enabled": false,
+  "replaces": "ramp",
+  "tag": "Real players, shown with their permission",
+  "cuts": [
+    { "seconds": 5, "file": null, "from": 0, "screen": null, "title": "[HOW MANY pairs, WHERE, WHEN]", "quote": null, "english": null, "shot": "A pair scans the code and takes their places" },
+    { "seconds": 8, "file": null, "from": 0, "screen": null, "title": null, "quote": "[EXACT WORDS]", "english": "[TRANSLATION]", "shot": "The same pair calling and moving, with the laptop's screen of the same moment" },
+    { "seconds": 5, "file": null, "from": 0, "screen": null, "title": null, "quote": "[EXACT WORDS]", "english": "[TRANSLATION]", "shot": "Their faces while the replay shows what the Spotter saw" }
+  ]
+}

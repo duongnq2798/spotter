@@ -1,6 +1,31 @@
-# Handoff: Spotter submission polish (2026-12-25)
+# Handoff: Spotter, getting ready for a playtest (2026-12-25)
 
-The repository, the live site and the Devpost page are finished and agree with each other.
+**Waiting for the owner:** a playtest with two or three pairs, filmed. No pair has played yet.
+
+## Third session, 2026-12-25: ready for the playtest
+
+| Part | Where | State |
+|---|---|---|
+| Playtest kit for the owner, in Vietnamese | `docs/PLAYTEST_KIT_VI.md` | Done |
+| First minute, played by scripts as a new pair and solo | `docs/PLAYTEST.md`, section 11 | Done |
+| Three fixes from it | `index.html`, `spotter.html`, both `main.ts` | Tested and pushed, **not deployed** |
+| Video segment with real players | `docs/VIDEO_PLAN.md`, `video/human.json`, `video/src/Human.tsx` | Planned; built with placeholders and switched off |
+| What to change after the playtest | `docs/AFTER_PLAYTEST.md` | Checklist, nothing filled in |
+
+The fixes: the lobby names the goal and what costs a life; the waiting phone tells the Spotter their job; both screens say when a sentry saw the Runner.
+
+**When the footage and notes arrive:** they are in `video/public/human/` (git-ignored; never commit pictures of people) and in the chat. Follow `docs/AFTER_PLAYTEST.md` from the top.
+
+**For the owner to decide:**
+
+1. Deploy the three fixes before the playtest? Then the pairs play the version the entry will show. Until then the live site is behind the repository.
+2. Switchback: a Runner who stands still is seen after 4.3 s. Give the first seconds of a round some safety?
+3. A life can go at the moment the freeze ends, if the sentry is still looking (11% of lost lives with bots). Add a moment of safety?
+4. "Press Space to play again" needs a second Space in the lobby. Start the next round at once?
+
+Points 2 to 4 change how the game feels, so the playtest should come first.
+
+**Published text is behind on one number.** There are 58 browser tests; the Devpost page, `docs/DEVPOST.md`, the judge guide PDF and the video say 52. The places are in `docs/AFTER_PLAYTEST.md`, section 3.
 
 ## Second session, 2026-12-25
 
@@ -28,7 +53,7 @@ design Claude Code wrote. Only the owner can say if the sentence is right; it wa
 
 - Branch `plan-5-submit`; `main` is fast-forwarded to it.
 - `0e1538d`: README with diagrams, four guides, Devpost text, pictures, judge guide PDF. `cc4c34c`: a list in the story where Devpost cannot draw a table, PDF rebuilt.
-- Game code changed once since `cf68f3e`: the fix above, deployed as `a6f659e2`. The video is unchanged.
+- The live site is `a6f659e2`. The three fixes of the third session are not on it. The published video is unchanged.
 
 ## Devpost (submission `1346703-spotter`, <https://devpost.com/software/spotter-9ae5xi>)
 
@@ -55,13 +80,15 @@ Not saved or not verified: nothing known.
 
 ## What is left
 
-1. If the owner wants the contribution text changed, edit it on the public page and in `docs/DEVPOST.md`.
-2. Entries can be edited until 2027-01-13 02:00 GMT+7.
+1. The playtest, then `docs/AFTER_PLAYTEST.md`.
+2. If the owner wants the contribution text changed, edit it on the public page and in `docs/DEVPOST.md`.
+3. Entries can be edited until 2027-01-13 02:00 GMT+7.
 
 ## Tests, as run on 2026-12-25
 
 - `npm test` 206/206, `npm run build` passed, browser tests 24/24 (`lan`) and 28/28 (`hosted`), the two projects run separately. They ran on the files of `0e1538d` or just before it. `cc4c34c` and this file change documents only, and the tests were not run again for them.
 - Second session, on the files with the fix: `npm test` 206/206, `npm run build` passed, `npm run e2e` 52/52. The run before the fix had 1 failure in 52, `leaderboard.spec.ts:49`, which is how the bug was found.
+- Third session, on the files with the three fixes: `npm test` 206/206, `npm run build` passed, `npm run e2e` 58/58 (9 minutes, on a busy CPU). The video still renders its placeholder segment (one frame checked, no video rendered).
 - An earlier `hosted` run had 2 timeouts (`leaderboard.spec.ts:30`, `round.spec.ts:12`) with the CPU at 100%. The rerun passed.
 - Live site: a solo round started with B. Links checked: all opened.
 

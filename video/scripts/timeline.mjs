@@ -53,8 +53,22 @@ const words = (al, text) => {
   return res
 }
 
+// The segment with real players (human.json) takes the place of one scene. It has no narration: their voices are it.
+const human = JSON.parse(readFileSync(new URL('human.json', root), 'utf8'))
+if (human.enabled) {
+  if (!narration.scenes.some((s) => s.id === human.replaces)) throw new Error(`human.json replaces an unknown scene: ${human.replaces}`)
+  const open = human.cuts.filter((c) => !c.file || /\[/.test(`${c.title}${c.quote}${c.english}`)).length
+  if (open) console.warn(`human.json: ${open} of ${human.cuts.length} cuts still have placeholders. Do not publish this render.`)
+}
+
 let from = 0
 const scenes = narration.scenes.map((s, idx) => {
+  if (human.enabled && s.id === human.replaces) {
+    const len = Math.round(human.cuts.reduce((a, c) => a + c.seconds, 0) * FPS)
+    const scene = { id: 'human', from, durationInFrames: len, vo: null, voFrom: 0, voSeconds: 0, words: [] }
+    from += len
+    return scene
+  }
   const file = `audio/vo_${s.id}.mp3`
   const dur = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
     new URL(`public/${file}`, root).pathname.slice(1)]).toString().trim())

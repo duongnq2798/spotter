@@ -12,6 +12,7 @@
         --dim: #9aa6bd;
         --go: #56b4e9;
         --core: #f0e442;
+        --sentry: #d55e00;
         --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       }
       * { box-sizing: border-box; }
@@ -38,6 +39,19 @@
         text-align: center; font-size: clamp(16px, 4vmin, 28px); font-weight: 700; pointer-events: none;
         background: linear-gradient(transparent, rgba(5, 7, 12, 0.92));
       }
+      /* What the Spotter's job is, read while waiting for the round. Ends above the status line. */
+      #brief {
+        position: fixed; inset: 0 0 64px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: clamp(6px, 2.4vmin, 16px); padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+        text-align: center; pointer-events: none; font-size: clamp(15px, 4.4vmin, 26px); line-height: 1.3;
+      }
+      #brief h1 { margin: 0; font-size: clamp(22px, 7.5vmin, 44px); font-weight: 800; }
+      #brief p { margin: 0; max-width: 34em; }
+      #brief b { white-space: nowrap; }
+      #brief .core { color: var(--core); }
+      #brief .sentry { color: var(--sentry); }
+      #brief .turn { color: var(--core); font-weight: 700; }
+      @media (orientation: landscape) { #brief .turn { display: none; } }
       #join {
         position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 16px; padding: 24px;
@@ -61,6 +75,14 @@
       <div id="hint" data-testid="landscape-hint" hidden>Turn your phone sideways for a bigger map</div>
       <div id="info"></div>
     </div>
+
+    <section id="brief" data-testid="brief" hidden>
+      <h1>You are the Spotter</h1>
+      <p>You see the whole map. The Runner sees almost nothing, so talk.</p>
+      <p>Lead them to the <b class="core">◆ yellow cores</b>, away from the <b class="sentry">⬢ orange sentries</b>.</p>
+      <p>Tap the floor = go there. Tap a sentry = danger.</p>
+      <p class="turn">Turn your phone sideways</p>
+    </section>
 
     <form id="join" hidden>
       <label for="room-input">Room code on the big screen</label>

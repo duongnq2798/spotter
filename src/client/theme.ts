@@ -59,7 +59,7 @@ export function withAlpha(hex: string, alpha: number): string {
 /** Sets the pages' CSS colour variables, and the event name in the tab title, from the theme. */
 export function applyTheme(root: HTMLElement, t: Theme): void {
   const c = t.colors;
-  const vars: Record<string, string> = { bg: c.bg, text: c.text, dim: c.dim, go: c.go, core: c.core, danger: c.danger };
+  const vars: Record<string, string> = { bg: c.bg, text: c.text, dim: c.dim, go: c.go, core: c.core, danger: c.danger, sentry: c.sentry };
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(`--${k}`, v);
   if (t.eventName) document.title = `Spotter · ${t.eventName}`;
 }

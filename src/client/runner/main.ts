@@ -75,6 +75,7 @@ const ui = {
   lobbyBoardDuo: $('lobby-board-duo'),
   lobbyBoardSolo: $('lobby-board-solo'),
   callout: $('callout'),
+  seen: $('seen'),
   eventName: $('event-name'),
 };
 
@@ -465,7 +466,10 @@ function updateOverlay(): void {
   ui.demoTag.hidden = demo === null;
   ui.countdown.hidden = p !== 'countdown';
   ui.hud.hidden = p !== 'countdown' && p !== 'playing';
-  ui.callout.hidden = p !== 'playing' || calloutFor <= 0;
+  // Seen by a sentry: says why a life went while the Runner is frozen, in the place of the bot's last callout.
+  const frozen = p === 'playing' && world !== null && world.runner.frozenFor > 0;
+  ui.seen.hidden = !frozen;
+  ui.callout.hidden = p !== 'playing' || calloutFor <= 0 || frozen;
   ui.cornerCode.hidden = p === 'lobby';
   ui.results.hidden = flow.stage !== 'score';
   ui.initials.hidden = flow.stage !== 'initials';

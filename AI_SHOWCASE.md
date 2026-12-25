@@ -103,7 +103,7 @@ Found by the owner playing:
 
 - `npm test`: 206 unit tests (Vitest), including whole 90-second rounds played by the bots in the simulation, which
   fail if the Runner does as well without listening to the Spotter.
-- `npm run e2e`: 52 browser tests (Playwright), against the local relay and the Cloudflare build: pairing, pings,
+- `npm run e2e`: 58 browser tests (Playwright), against the local relay and the Cloudflare build: pairing, pings,
   reconnects, solo, replay, attract mode, the leaderboard, the lobby layout at three screen sizes, the gamepad.
 - The first two deploys were checked by two headless pages pairing and pinging on the live site, the later ones by
   comparing the live files with the build byte for byte.

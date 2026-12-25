@@ -42,7 +42,8 @@
       #lobby-status.ready { color: var(--core); }
       #lobby-status.warn { color: var(--danger); }
       .help a { color: var(--go); }
-      .help { font-size: clamp(14px, 2.4vh, 30px); color: var(--dim); max-width: 60ch; }
+      .help { font-size: clamp(14px, 2.4vh, 30px); color: var(--dim); max-width: 72ch; }
+      #goal { color: var(--text); font-weight: 700; }
       #countdown {
         position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
         font-size: clamp(96px, 40vh, 480px); font-weight: 800; pointer-events: none; text-shadow: 0 0 40px var(--bg);
@@ -57,6 +58,11 @@
       #callout {
         position: fixed; top: 4vh; left: 50%; transform: translateX(-50%); pointer-events: none;
         font-size: clamp(40px, 11vh, 140px); font-weight: 800; color: var(--text); text-shadow: 0 0 24px var(--bg);
+      }
+      /* Shown while the Runner is frozen, so a lost life never happens without a reason on screen. */
+      #seen {
+        position: fixed; top: 4vh; left: 50%; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+        font-size: clamp(32px, 8vh, 104px); font-weight: 800; color: #ff6b5a; text-shadow: 0 0 24px var(--bg);
       }
       #event-name { font-size: clamp(18px, 3.6vh, 48px); font-weight: 800; color: var(--core); letter-spacing: 0.1em; }
       #hud-lives { color: #ff6b5a; letter-spacing: 0.1em; }
@@ -125,8 +131,9 @@
         <div class="board"><h3>Solo with bot</h3><ol id="lobby-board-solo" data-testid="lobby-board-solo"></ol></div>
       </div>
       <div class="help">
-        Runner: move with WASD or the arrow keys. You only see a small circle of light.<br />
-        Spotter: you see everything. Shout, and tap the map: on a sentry for danger, anywhere else for go.
+        <span id="goal" data-testid="goal">Goal: collect the yellow cores. If an orange sentry sees you, you lose a life.</span><br />
+        Runner: WASD or the arrow keys. You only see a small circle of light.<br />
+        Spotter: you see everything. Shout, and tap: a sentry = danger, the floor = go.
       </div>
     </section>
 
@@ -140,6 +147,7 @@
     </div>
 
     <div id="callout" data-testid="callout" aria-live="polite" hidden></div>
+    <div id="seen" data-testid="seen" aria-live="polite" hidden>A sentry saw you! −1 life</div>
     <div id="corner-code" hidden></div>
     <div id="demo-tag" data-testid="demo-tag" hidden>DEMO</div>
 

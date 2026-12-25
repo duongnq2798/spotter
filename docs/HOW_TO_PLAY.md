@@ -32,7 +32,7 @@ At most three pings show at once and each fades after three seconds. A fourth re
 
 <img src="diagrams/round-timeline.svg" width="100%" alt="A round over 90 seconds: two sentries from the start, a third at 30 seconds, a fourth at 60 seconds, and sentry speed rising from 90 to 135 units a second.">
 
-- **Seen by a sentry:** you lose one of three lives and freeze for 1.5 seconds. Walls block a sentry's sight. So does being behind it.
+- **Seen by a sentry:** you lose one of three lives and freeze for 1.5 seconds, and both screens say so. Walls block a sentry's sight. So does being behind it.
 - **It gets harder:** a third sentry joins at 30 seconds, a fourth at 60, and all of them speed up.
 - **It ends** when time or lives run out. Then comes a 10-second replay of the whole map, so the Runner and the crowd see what the Spotter saw.
 - **The leaderboard:** a score that makes the top ten asks for three letters. Pairs and solo rounds have separate lists.

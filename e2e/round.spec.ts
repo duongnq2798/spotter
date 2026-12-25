@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /** A point inside the arena: the map canvas centre, shifted sideways. The bars at the top and bottom are not the arena. */
 async function tapArena(page: import('@playwright/test').Page, dx: number) {
@@ -101,4 +101,69 @@ test('one computer: keys pressed in the Spotter window still drive the Runner', 
   await popup.keyboard.up('KeyS');
   const after = { x: await x(), y: await y() };
   expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(40);
+});
+
+test('the lobby says what to collect and what costs a life', async ({ page }) => {
+  await page.goto('/');
+  // Nobody at a booth has read the rules: without this line the big screen never named the goal.
+  await expect(page.getByTestId('goal')).toHaveText('Goal: collect the yellow cores. If an orange sentry sees you, you lose a life.');
+});
+
+test('a phone that joins reads its job before the round, and to turn sideways when upright', async ({ browser }) => {
+  const runner = await (await browser.newContext()).newPage();
+  await runner.goto('/?seed=7&debug=1');
+  const code = (await runner.getByTestId('room-code').textContent())!.trim();
+  const phone = await (await browser.newContext({ viewport: { width: 390, height: 664 } })).newPage();
+  await phone.goto(`/spotter.html?room=${code}`);
+  const brief = phone.getByTestId('brief');
+  await expect(brief).toBeVisible();
+  await expect(brief).toContainText('You are the Spotter');
+  await expect(brief).toContainText('yellow cores');
+  await expect(brief).toContainText('orange sentries');
+  const turn = brief.getByText('Turn your phone sideways');
+  await expect(turn).toBeVisible();
+  // Nothing may be cut off or lie under the status line, upright, sideways, or on a small phone sideways.
+  for (const [width, height] of [[390, 664], [844, 340], [568, 270]] as const) {
+    await phone.setViewportSize({ width, height });
+    const m = await phone.evaluate(() => {
+      const kids = [...document.getElementById('brief')!.children].map(c => c.getBoundingClientRect()).filter(r => r.height > 0);
+      return {
+        top: Math.min(...kids.map(r => r.top)),
+        bottom: Math.max(...kids.map(r => r.bottom)),
+        right: Math.max(...kids.map(r => r.right)),
+        status: document.getElementById('status')!.getBoundingClientRect().top,
+        width: innerWidth,
+      };
+    });
+    expect(m.top, `${width}x${height}`).toBeGreaterThanOrEqual(0);
+    expect(m.bottom, `${width}x${height}`).toBeLessThanOrEqual(m.status);
+    expect(m.right, `${width}x${height}`).toBeLessThanOrEqual(m.width);
+  }
+  await expect(turn).toBeHidden();
+  await runner.keyboard.press('Space');
+  await expect(phone.getByTestId('spotter-map')).toBeVisible();
+  await expect(brief).toBeHidden();
+});
+
+test('when a sentry sees the Runner, both screens say what happened', async ({ browser }) => {
+  const runner = await (await browser.newContext()).newPage();
+  // Seed 1 is Switchback, where a sentry sees a Runner who stands still at the start after about 4 s.
+  await runner.goto('/?seed=1&debug=1');
+  const code = (await runner.getByTestId('room-code').textContent())!.trim();
+  const phone = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
+  await phone.goto(`/spotter.html?room=${code}`);
+  await expect(runner.getByText('Spotter connected')).toBeVisible();
+  await runner.keyboard.press('Space');
+  // Frozen for 1.5 s only: both pages are watched at once, every frame, because expect() may look only once a second.
+  const shows = (page: Page, id: string, text: string) =>
+    page.waitForFunction(([i, t]) => {
+      const el = document.getElementById(i)!;
+      return !el.hidden && el.textContent === t;
+    }, [id, text] as const, { timeout: 20_000 });
+  await Promise.all([
+    shows(runner, 'seen', 'A sentry saw you! −1 life'),
+    shows(phone, 'status', 'A sentry saw the Runner: 1 life lost'),
+  ]);
+  await expect(runner.getByTestId('seen')).toBeHidden();
+  await expect(phone.getByTestId('spotter-status')).toHaveText('Tap a sentry = danger · tap the floor = go');
 });

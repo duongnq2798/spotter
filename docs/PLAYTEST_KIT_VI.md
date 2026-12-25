@@ -18,7 +18,9 @@ Bấm quay, rồi hỏi lại để **mỗi người tự nói "đồng ý" trư
 
 ## 3. Quay
 
-- **Máy quay** (điện thoại của bạn): để **ngang**, kê cố định, chéo phía trước, cách khoảng 1,5 m. Phải thấy **cả màn hình laptop lẫn mặt hai người**. Chạm giữ vào màn hình laptop trong khung hình để khóa sáng.
+- **Máy quay** (điện thoại của bạn): để **ngang**, kê cố định, cách khoảng 1,5 m, quay liên tục cả ván.
+  - **Ván 1:** đặt cạnh laptop, hướng về hai người, để thấy **mặt cả hai và chiếc điện thoại**.
+  - **Ván 2:** đặt chéo phía sau, để thấy **hai người và màn hình laptop**. Chạm giữ vào màn hình laptop trong khung hình để khóa sáng.
 - **Màn hình laptop**: bấm **Win + Alt + R** để ghi, bấm lại để dừng. Quay thử 10 giây rồi xem lại trước khi khách đến.
 - Cả hai đang ghi thì **vỗ tay một cái** để sau này ghép cho khớp.
 - Runner **không được thấy** màn hình điện thoại của Spotter.

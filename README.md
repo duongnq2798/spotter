@@ -191,7 +191,7 @@ video/          the source of the demo video
 ```bash
 npm test          # 206 unit tests
 npm run build     # type-check and production build
-npm run e2e       # 52 browser tests, on the Node relay and the Cloudflare build
+npm run e2e       # 58 browser tests, on the Node relay and the Cloudflare build
 ```
 
 The browser tests need `npx playwright install chromium` once.

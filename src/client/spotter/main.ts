@@ -23,6 +23,7 @@ const statusEl = $('status');
 const infoEl = $('info');
 const topEl = $('top');
 const hintEl = $('hint');
+const briefEl = $('brief');
 const form = $<HTMLFormElement>('join');
 const input = $<HTMLInputElement>('room-input');
 const formHint = $('join-hint');
@@ -55,7 +56,9 @@ function setStatus(text: string): void {
   setText(statusEl, text);
 }
 
-function showMap(show: boolean): void {
+/** Shows the map, or hides it; without a map, `brief` shows the Spotter's job (joined and waiting for a round). */
+function showMap(show: boolean, brief = false): void {
+  briefEl.hidden = !brief;
   canvas.hidden = !show;
   topEl.hidden = !show;
   // No map means no round (waiting, an error or a lost game screen): let the phone sleep again.
@@ -104,6 +107,7 @@ function statusForPhase(): string {
     case 'countdown':
       return 'Get ready: the round is starting';
     case 'playing':
+      if (snap?.f === 1) return 'A sentry saw the Runner: 1 life lost';
       return 'Tap a sentry = danger · tap the floor = go';
     case 'results':
       return snap ? `Round over · score ${snap.score}` : 'Round over';
@@ -118,7 +122,7 @@ function onMessage(m: AnyMsg): void {
     case 'joined':
       rejoins = 0;
       phase = null;
-      showMap(false);
+      showMap(false, true);
       setStatus(LOBBY_TEXT);
       break;
     case 'error':
@@ -147,14 +151,14 @@ function onMessage(m: AnyMsg): void {
       if (!setup || setup.seed !== m.seed) setup = buildRound(m.seed);
       phase = m.phase;
       if (phase === 'lobby' || phase === 'countdown') snap = null;
-      showMap(phase !== 'lobby');
+      showMap(phase !== 'lobby', phase === 'lobby');
       setAwake(phase === 'countdown' || phase === 'playing');
       setStatus(statusForPhase());
       break;
     case 'snap':
       snap = m.s;
       snapAt = performance.now() / 1000;
-      if (phase === 'results') setStatus(statusForPhase());
+      if (phase === 'playing' || phase === 'results') setStatus(statusForPhase());
       break;
     default:
       break;

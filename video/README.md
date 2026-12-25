@@ -15,6 +15,12 @@ person's. Initials are typed as "BOT". The video says so on screen.
 The captures, audio and render are git-ignored (`public/captures/`, `public/audio/`, `out/`); a fresh clone rebuilds
 them with the steps below.
 
+## Real players
+
+Not filmed yet. [`docs/VIDEO_PLAN.md`](../docs/VIDEO_PLAN.md) plans an 18-second segment with real players in place of the
+scene `ramp`. It is built and switched off: `human.json` holds its cuts, `src/Human.tsx` draws them, and the footage goes
+in `public/human/`, which is git-ignored because the repository is public.
+
 ## Steps
 
 Run from this folder. The voice and music need an ElevenLabs key file outside the repository with the lines

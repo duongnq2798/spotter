@@ -109,3 +109,23 @@ With the owner's approval, the build at commit `8084bcf` was deployed to the sam
 - A phone page, opened in the same headless browser, paired with the big screen.
 
 No person has played this version yet, as far as is recorded.
+
+## 11. The first minute, as a new pair would see it (2026-12-25, Claude Code, automated)
+
+**This is not a human playtest and says nothing about fun.** Headless browsers on the owner's laptop opened the live site (version `a6f659e2`): a pair (big screen 1366×768, phone upright 390×664, seed 7) and a solo round (B, seed 3). The scripted Spotter tapped the nearest core every 2.5 seconds and never aimed at a sentry; the scripted Runner walked straight at the newest ring with the arrow keys. The screens were read from pictures taken during the rounds.
+
+| What a new player meets | Evidence |
+|---|---|
+| Nothing named the goal. The big screen and the phone never said to collect the yellow cores, or that being seen costs a life. | The full text of both pages |
+| After joining, the phone was black except for one line at the bottom. "Turn your phone sideways" came only when the countdown was already running. | Pictures of the phone in the lobby and the countdown |
+| A life went without a reason: the Runner turned grey and a heart emptied, with no words. | Pictures at each lost life |
+
+The pair's round ended after 37 seconds with 1 core. That is how a script that never warns of sentries plays, not a measure of people.
+
+**Changed after this, not deployed yet:** the lobby names the goal and what costs a life; the waiting phone tells the Spotter their job and, when upright, to turn it sideways; both screens say when a sentry saw the Runner. Three browser tests cover this, on both relays.
+
+**Measured in the simulation only (seeds 1-60), left as it is for the owner to decide:**
+
+- A Runner who stands still at the start of Switchback is seen after 4.3 seconds, in all 26 of its rounds. In the other two arenas (34 rounds) a Runner who stands still is never seen.
+- With both bots playing, 19 of 175 lost lives (11%) came at the moment the freeze ended, because the sentry was still looking. 58 of 60 rounds ended on lives, half of them within 47 seconds.
+- From the code: after a round, "Press Space to play again" goes to the lobby, and a second Space starts the round.

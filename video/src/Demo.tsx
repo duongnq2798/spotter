@@ -5,6 +5,8 @@ import { Backdrop, BigScreen, BotTag, Captions, Card, fade, Label, Phone, Rise, 
 import { BIG, ev, RESULT, scene } from './lib'
 import { c, fonts } from './theme'
 import timeline from './timeline.json'
+import { Human } from './Human'
+import human from '../human.json'
 
 const L = timeline.lead
 const len = (id: string) => scene(id).durationInFrames / timeline.fps
@@ -151,7 +153,7 @@ const Outro: React.FC = () => {
       <Rise at={3.0}><div style={{ fontFamily: fonts.display, fontWeight: 600, fontSize: 54, color: c.runnerRing }}>spotter.maatonbase.workers.dev</div></Rise>
       <Rise at={4.2}>
         <div style={{ fontFamily: fonts.text, fontSize: 24, color: c.dim, textAlign: 'center', lineHeight: 1.5, maxWidth: 1400 }}>
-          An original game: art drawn and sound made in code. Rounds in this video played by the game's own bots.<br />
+          An original game: art drawn and sound made in code. {human.enabled ? "Rounds played by the game's own bots, except where real players are shown." : "Rounds in this video played by the game's own bots."}<br />
           Voice: ElevenLabs. Music: generated with Eleven Music for this video.
         </div>
       </Rise>
@@ -168,25 +170,28 @@ function timelineWordAt(id: string, prefix: string, nth: number): number {
 
 const SCENES: Record<string, React.FC> = {
   hook: Hook, join: Join, split: SplitScene, pings: Pings, ramp: Ramp, results: Results, solo: Solo,
-  attract: Attract, booth: Booth, built: Built, outro: Outro,
+  attract: Attract, booth: Booth, built: Built, outro: Outro, human: Human,
 }
 
 export const Demo: React.FC = () => {
   void RESULT
   const total = timeline.durationInFrames
+  // The music drops under the players' own voices.
+  const h = timeline.scenes.find((s) => s.id === 'human')
+  const duck = (f: number) => h ? interpolate(f, [h.from - 15, h.from, h.from + h.durationInFrames - 15, h.from + h.durationInFrames], [1, 0.25, 0.25, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1
   return (
     <AbsoluteFill style={{ background: c.bg }}>
       <Backdrop />
       <Audio
         src={staticFile('audio/music.mp3')}
-        volume={(f) => interpolate(f, [0, 30, total - 75, total - 5], [0, 0.16, 0.16, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
+        volume={(f) => duck(f) * interpolate(f, [0, 30, total - 75, total - 5], [0, 0.16, 0.16, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
       />
       {timeline.scenes.map((s) => {
         const Scene = SCENES[s.id]
         return (
           <Sequence key={s.id} name={s.id} from={s.from} durationInFrames={s.durationInFrames}>
             <Scene />
-            <Sequence from={s.voFrom} layout="none"><Audio src={staticFile(s.vo)} /></Sequence>
+            {s.vo && <Sequence from={s.voFrom} layout="none"><Audio src={staticFile(s.vo)} /></Sequence>}
             <Captions sceneId={s.id} lead={L} />
           </Sequence>
         )
