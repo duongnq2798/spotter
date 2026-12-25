@@ -105,7 +105,7 @@ Found by the owner playing:
   fail if the Runner does as well without listening to the Spotter.
 - `npm run e2e`: 52 browser tests (Playwright), against the local relay and the Cloudflare build: pairing, pings,
   reconnects, solo, replay, attract mode, the leaderboard, the lobby layout at three screen sizes, the gamepad.
-- The first two deploys were checked by two headless pages pairing and pinging on the live site, the next two by
+- The first two deploys were checked by two headless pages pairing and pinging on the live site, the later ones by
   comparing the live files with the build byte for byte.
 - Not verified by any test: how the game feels to two people who are not its author, a real gamepad, and how the
   sounds and the voice sound.

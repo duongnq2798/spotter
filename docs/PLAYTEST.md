@@ -99,3 +99,13 @@ The owner was asked to try a solo round with the voice, the replay, attract mode
 ## 9. Deploy of Plan 4 (2026-12-15, Claude Code, automated)
 
 With the owner's approval, the build at commit `63e33a2` (leaderboard and initials, theme file and captions, sound effects, gamepad) was deployed to the same URL (version `984bff0c`). Checked only that the live site serves this build: the first fetch right after the deploy still returned the old page for a moment; fetched again, the lobby page, the phone page and the three live scripts are byte-for-byte the same as the local build. No round was played on the live site after this deploy, by a person or a bot. Sound, the gamepad and the lobby on a real big screen have not been checked by a person.
+
+## 10. Deploy of the leaderboard fix (2026-12-25, Claude Code, automated)
+
+With the owner's approval, the build at commit `8084bcf` was deployed to the same URL (version `a6f659e2`). It holds one change to the game: pressing Space again and again after a round no longer saves "AAA" on the leaderboard.
+
+- The two pages and the three live scripts are byte-for-byte the same as the local build.
+- Headless browsers on the owner's laptop played two shortened solo rounds on the live site, then pressed Space every 120 ms and every 250 ms for two seconds. Nothing was saved. After a pause, Up and three presses of Space saved "BAA".
+- A phone page, opened in the same headless browser, paired with the big screen.
+
+No person has played this version yet, as far as is recorded.

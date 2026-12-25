@@ -1,16 +1,15 @@
 # Handoff: Spotter submission polish (2026-12-25)
 
-The repository is finished. **Two things wait for the owner's word: deploying the fix below, and copying corrected text to
-the Devpost page.**
+The repository is finished. **The fix below is live. The corrected text still has to be copied to the Devpost page;
+the owner agreed to it on 2026-12-25.**
 
 ## Second session, 2026-12-25
 
-**A bug, fixed in the code but not on the live site.** Pressing Space again and again after a round saved "AAA" on the
+**A bug, fixed and deployed.** Pressing Space again and again after a round saved "AAA" on the
 leaderboard. The first fix (`63e33a2`) only covered presses in the first half second. Measured in a browser before the new
 fix: a press every 120, 160 or 250 ms saved "AAA" each time. Now an early press starts the half second again
-(`src/client/flow.ts`, `early-confirm`). The live site is still version `984bff0c` and still has the bug. To deploy, after
-the owner agrees: `npm run build:hosted`, then `npx wrangler deploy`; then compare the live files with the build and add
-an entry to `docs/PLAYTEST.md`.
+(`src/client/flow.ts`, `early-confirm`). Deployed with the owner's approval as version `a6f659e2` from
+`8084bcf`, and checked on the live site (`docs/PLAYTEST.md`, section 10).
 
 **Text that said too much**, found by an independent check against the code, Git and the logs. Corrected in the repository,
 and the judge guide PDF was rebuilt. To copy from `docs/DEVPOST.md` to the page:
@@ -30,7 +29,7 @@ design Claude Code wrote. Only the owner can say if the sentence is right; it wa
 
 - Branch `plan-5-submit`; `main` is fast-forwarded to it.
 - `0e1538d`: README with diagrams, four guides, Devpost text, pictures, judge guide PDF. `cc4c34c`: a list in the story where Devpost cannot draw a table, PDF rebuilt.
-- Game code changed once since `cf68f3e`: the fix above. Nothing was deployed. The video is unchanged.
+- Game code changed once since `cf68f3e`: the fix above, deployed as `a6f659e2`. The video is unchanged.
 
 ## Devpost (submission `1346703-spotter`, <https://devpost.com/software/spotter-9ae5xi>)
 
