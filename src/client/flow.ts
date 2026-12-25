@@ -8,8 +8,8 @@ export const RESULTS_SECONDS = 8;
 export const INITIALS_SECONDS = 20;
 
 /**
- * Initials take no confirm for this long after they appear: a player mashing Space past the replay must not save
- * "AAA" onto a public board.
+ * Initials take no confirm until Space has been left alone for this long: a player mashing Space past the replay must
+ * not save "AAA" onto a public board. A confirm that comes too early starts the wait again.
  */
 export const INITIALS_GRACE_SECONDS = 0.5;
 
@@ -28,6 +28,8 @@ export interface FlowState {
   /** Inside `results` only; null in every other phase. */
   stage: ResultsStage | null;
   stageTime: number;
+  /** Seconds since the stage began, or since the last confirm that came too early. */
+  quietTime: number;
   /** The round's score made the leaderboard, so results asks for initials after the replay. */
   qualifies: boolean;
 }
@@ -38,6 +40,7 @@ export type FlowEvent =
   | { type: 'start-solo' }
   | { type: 'spotter'; connected: boolean }
   | { type: 'world-over'; qualifies: boolean }
+  | { type: 'early-confirm' }
   | { type: 'initials-done' };
 
 export function initialFlow(): FlowState {
@@ -49,6 +52,7 @@ export function initialFlow(): FlowState {
     mode: 'duo',
     stage: null,
     stageTime: 0,
+    quietTime: 0,
     qualifies: false,
   };
 }
@@ -63,12 +67,13 @@ function enter(s: FlowState, phase: Phase): FlowState {
     mode: lobby ? 'duo' : s.mode,
     stage: phase === 'results' ? 'replay' : null,
     stageTime: 0,
+    quietTime: 0,
     qualifies: phase === 'results' ? s.qualifies : false,
   };
 }
 
 function toStage(s: FlowState, stage: ResultsStage, carry = 0): FlowState {
-  return { ...s, stage, stageTime: carry };
+  return { ...s, stage, stageTime: carry, quietTime: carry };
 }
 
 /** How long each results stage lasts before it moves on by itself. */
@@ -92,7 +97,7 @@ function advance(s: FlowState, carry = 0): FlowState {
 export function flowEvent(s: FlowState, e: FlowEvent): FlowState {
   switch (e.type) {
     case 'tick': {
-      let t = { ...s, phaseTime: s.phaseTime + e.dt, stageTime: s.stageTime + e.dt };
+      let t = { ...s, phaseTime: s.phaseTime + e.dt, stageTime: s.stageTime + e.dt, quietTime: s.quietTime + e.dt };
       if (t.phase === 'countdown' && t.phaseTime >= COUNTDOWN_SECONDS) return enter(t, 'playing');
       // A long tick carries its spare time into the next stage, so 18 s of ticks always ends a non-qualifying round.
       while (t.phase === 'results' && t.stage && t.stageTime >= stageLength(t.stage)) {
@@ -118,6 +123,8 @@ export function flowEvent(s: FlowState, e: FlowEvent): FlowState {
       };
     case 'world-over':
       return s.phase === 'playing' ? enter({ ...s, qualifies: e.qualifies }, 'results') : s;
+    case 'early-confirm':
+      return s.stage === 'initials' ? { ...s, quietTime: 0 } : s;
     case 'initials-done':
       return s.phase === 'results' && s.stage === 'initials' ? toStage(s, 'score') : s;
   }
@@ -125,5 +132,5 @@ export function flowEvent(s: FlowState, e: FlowEvent): FlowState {
 
 /** Whether a confirm (Space, Enter, pad A) may move the initials on now. */
 export function acceptsConfirm(s: FlowState): boolean {
-  return s.stage === 'initials' && s.stageTime >= INITIALS_GRACE_SECONDS;
+  return s.stage === 'initials' && s.quietTime >= INITIALS_GRACE_SECONDS;
 }

@@ -155,4 +155,20 @@ test('initials take a confirm only after a short grace, so mashing Space past th
   expect(acceptsConfirm(s)).toBe(false);
   s = flowEvent(s, { type: 'tick', dt: 0.02 });
   expect(acceptsConfirm(s)).toBe(true);
+
+  // Steady mashing: a confirm that comes too early starts the grace again, however long it goes on.
+  s = flowEvent(playing(), { type: 'world-over', qualifies: true });
+  expect(flowEvent(s, { type: 'early-confirm' })).toEqual(s); // means nothing during the replay
+  s = flowEvent(s, { type: 'start' });
+  for (let i = 0; i < 20; i++) {
+    s = flowEvent(s, { type: 'tick', dt: 0.25 }); // 5 s of four presses a second
+    expect(acceptsConfirm(s)).toBe(false);
+    s = flowEvent(s, { type: 'early-confirm' });
+  }
+  s = flowEvent(s, { type: 'tick', dt: 0.49 });
+  expect(acceptsConfirm(s)).toBe(false);
+  s = flowEvent(s, { type: 'tick', dt: 0.02 }); // a pause of half a second
+  expect(acceptsConfirm(s)).toBe(true);
+  s = flowEvent(s, { type: 'tick', dt: INITIALS_SECONDS });
+  expect(s.stage).toBe('score'); // early presses do not hold the screen
 });

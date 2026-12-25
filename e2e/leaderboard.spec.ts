@@ -49,9 +49,15 @@ test('a solo round that scores asks for initials; they go on the board and stay 
 test('mashing Space through the replay does not save initials', async ({ page }) => {
   test.setTimeout(60_000);
   await soloRoundWithAScore(page); // its last Space skipped the replay
-  await page.keyboard.press('Space');
-  await page.keyboard.press('Space');
-  await page.keyboard.press('Space');
+  // Eight presses a second for 2 s, as an excited player does. Sent from inside the page, so a slow test machine
+  // cannot stretch the gaps into a pause.
+  await page.evaluate(async () => {
+    for (let i = 0; i < 16; i++) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true, cancelable: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', key: ' ', bubbles: true, cancelable: true }));
+      await new Promise(r => setTimeout(r, 125));
+    }
+  });
   await expect(page.getByTestId('initials')).toBeVisible();
   expect((await flow(page)).stage).toBe('initials');
   await expect(page.getByTestId('board-new')).toHaveCount(0);

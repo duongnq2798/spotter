@@ -534,12 +534,17 @@ function pressKey(code: string, repeat: boolean): boolean {
     updateOverlay();
   }
   if (flow.stage === 'initials') {
+    const confirm = (code === 'Space' || code === 'Enter') && !repeat;
+    if (confirm && !acceptsConfirm(flow)) {
+      applyFlow({ type: 'early-confirm' });
+      return true;
+    }
     const input: InitialsInput | null =
       code === 'ArrowUp' || code === 'KeyW' ? 'up'
       : code === 'ArrowDown' || code === 'KeyS' ? 'down'
       : code === 'ArrowLeft' || code === 'KeyA' ? 'left'
       : code === 'ArrowRight' || code === 'KeyD' ? 'right'
-      : (code === 'Space' || code === 'Enter') && !repeat && acceptsConfirm(flow) ? 'confirm'
+      : confirm ? 'confirm'
       : null;
     if (input) initialsInput(input);
     else if (code === 'Escape' && !repeat) applyFlow({ type: 'initials-done' });
