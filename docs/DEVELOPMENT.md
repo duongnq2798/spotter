@@ -51,7 +51,7 @@ Add these to the big screen's address:
 
 ## Common changes
 
-- **Colours and event name:** `src/client/theme.ts`. `tests/client/theme.test.ts` fails when a colour is too hard to read.
+- **Colours and event name:** `src/client/theme.ts`. `tests/client/theme.test.ts` fails when a colour is too hard to read. It also checks that the shipped theme names no event, so update that line when you set your own event name.
 - **An arena:** add a layout to `src/sim/arenas.ts`. The tests check that every core can be reached, that no wall cuts a sentry's route, and that no sentry sees the Runner at the start. A new layout changes which arena each seed picks, so tests with a fixed seed may need another look.
 - **Difficulty:** `src/sim/constants.ts`. `tests/sim/listening.test.ts` fails if the Runner starts doing well without the Spotter.
 - **A message:** `src/net/protocol.ts`, then who may send it in `server/relayCore.ts`, then [PROTOCOL.md](PROTOCOL.md).

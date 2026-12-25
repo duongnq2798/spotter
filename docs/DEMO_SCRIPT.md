@@ -17,7 +17,7 @@ captions from its word timings. **Music:** an instrumental generated with Eleven
 (`video/scripts/music.py` holds the prompt). No other audio.
 
 Every fact in the narration is in the repository on 2026-12-15: `npm test` 206 and `npm run e2e` 52; six Air
-prompts and 13 Air commits (`docs/air/PROMPTS.md`, `git log --grep "JetBrains Air"`); the owner's phone test on
+prompts and 13 Air commits (`docs/air/PROMPTS.md`, `git log --grep "Made with Claude Agent in JetBrains Air"`); the owner's phone test on
 mobile data, "chạy mượt, ping nhanh" ("runs smoothly, pings are fast"), in `docs/PLAYTEST.md` section 4.
 
 ## Script

@@ -8,6 +8,8 @@
 
 <img src="images/two-views.png" width="100%" alt="The same moment on both screens. Left, the big screen: darkness, a small circle of light, two go rings and a danger triangle. Right, the phone: the whole arena with walls, two sentries and three cores.">
 
+<sub>From a round shortened to 45 seconds, played by the game's own bots on the live site.</sub>
+
 | | The Runner | The Spotter |
 |---|---|---|
 | Where | At the big screen | On a phone |

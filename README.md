@@ -32,7 +32,7 @@ At an esports event most people watch. What decides rounds on stage is comms: on
 
 <img src="docs/images/two-views.png" width="100%" alt="The same moment on both screens. Left, the big screen: darkness, a small circle of light, two go rings and a danger triangle. Right, the phone: the whole arena with walls, two sentries and three cores.">
 
-<sub>The same moment on both screens. The rounds in these pictures are played by the game's own bots on the live site.</sub>
+<sub>The same moment on both screens. The rounds in these pictures are played by the game's own bots on the live site, shortened to 45 seconds.</sub>
 
 ## What is in it
 
@@ -137,6 +137,8 @@ The same game runs as one Cloudflare Worker. Try it on your computer, without an
 ```bash
 npm run hosted
 ```
+
+Phones cannot join this local copy. Press B, or open the Spotter view in a new window.
 
 Putting your own copy online takes a Cloudflare account and three commands: [DEVELOPMENT](docs/DEVELOPMENT.md#deploy-your-own-copy).
 

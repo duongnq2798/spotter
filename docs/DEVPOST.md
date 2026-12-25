@@ -55,7 +55,7 @@ At an esports event most people watch. What decides rounds on stage is comms: on
 
 ![The same moment on both screens: the Runner's circle of light and the Spotter's full map](https://raw.githubusercontent.com/duongnq2798/spotter/main/docs/images/two-views.png)
 
-*The same moment on both screens. The rounds in these pictures are played by the game's own bots on the live site.*
+*The same moment on both screens. The rounds in these pictures are played by the game's own bots on the live site, shortened to 45 seconds.*
 
 - **Two players, two screens.** The Runner moves with the keyboard or a gamepad. The Spotter's phone shows every wall, sentry, vision cone and core. It is a web page: no app, no account.
 - **Pings, but not many.** A tap on a sentry puts a danger ping on the big screen, a tap anywhere else a go ping. Three at most, each gone after three seconds, so talking still matters.
@@ -123,7 +123,7 @@ Each prompt asked for a failing test first. The mistakes this process caught, in
 
 ## Accomplishments that I'm proud of
 
-- One scan and you are in, over café Wi-Fi or mobile data. On my own phone over mobile data it ran smoothly and the pings came fast.
+- One scan and you are in. On my own phone over mobile data it ran smoothly and the pings came fast.
 - 206 unit tests and 52 browser tests. In the browser tests a real big screen page and a real phone page play each other, on both relays.
 - Nothing in the game is anyone else's: arenas, art and sound are all made in code.
 
@@ -135,7 +135,7 @@ Each prompt asked for a failing test first. The mistakes this process caught, in
 
 ## Honest limits
 
-- It has not been played at a real event. So far only I have played it, on café Wi-Fi and on mobile data.
+- It has not been played at a real event. So far only I have played it, on café Wi-Fi and on mobile data, and no play by a person is recorded since the leaderboard, sound effects and gamepad were added.
 - A real gamepad, and how the sounds feel to a person, have not been checked.
 - One phone per room, and the leaderboard is local, not an online ranking.
 
@@ -220,7 +220,7 @@ JETBRAINS AIR, running Claude Agent inside PyCharm, built a large part of the ga
 - Prompt 4: the relay address and connection status, the QR code, phone polish (screen stays on, landscape hint).
 - Prompt 5: the bot Spotter's spoken callouts and the end-of-round replay.
 - Prompt 6: the sound effects, made in code, and the gamepad.
-Every prompt asked for the failing test first. After each one, the commits were read outside the IDE and the unit tests, the build and the browser tests were run again. All six prompts are in the repository word for word, each with its review: https://github.com/duongnq2798/spotter/blob/main/docs/air/PROMPTS.md
+Every prompt asked for the failing test first. After each one, the commits were read outside the IDE and the unit tests and the build were run again, and from prompt 4 on the browser tests too. All six prompts are in the repository word for word, each with its review: https://github.com/duongnq2798/spotter/blob/main/docs/air/PROMPTS.md
 
 PYCHARM holds the project and four shared run configurations in .run/: "Spotter: dev", "test", "e2e" and "build". Open the folder in PyCharm and they are in the Run menu. Air ran inside it.
 
@@ -255,7 +255,7 @@ HOW THE IDEA WAS CHECKED
 A test plays whole rounds with two bots. The bot Runner uses only what the Runner's screen shows. Over the same twelve seeds it averaged 8.83 cores with the bot Spotter and 1.50 alone. If listening ever stops paying off, the test fails. In total there are 206 unit tests and 52 browser tests, in which a big screen page and a phone page play each other.
 
 WHAT IS NOT KNOWN YET
-It has not been played at a real event, and so far only I have played it, over café Wi-Fi and mobile data. The bot test shows that the rules reward listening. Whether two strangers have fun is the next thing to find out.
+It has not been played at a real event, and so far only I have played it, over café Wi-Fi and mobile data. No play by a person is recorded since the leaderboard, sound effects and gamepad were added. The bot test shows that the rules reward listening. Whether two strangers have fun is the next thing to find out.
 
 Architecture and diagrams: https://github.com/duongnq2798/spotter/blob/main/docs/ARCHITECTURE.md
 Playtest log: https://github.com/duongnq2798/spotter/blob/main/docs/PLAYTEST.md

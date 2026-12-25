@@ -1,12 +1,36 @@
 # Handoff: Spotter submission polish (2026-12-25)
 
-The polish task is finished. Nothing is half done. One optional decision is open (step 1 below).
+The repository is finished. **Two things wait for the owner's word: deploying the fix below, and copying corrected text to
+the Devpost page.**
 
-## State
+## Second session, 2026-12-25
 
-- Branch `plan-5-submit`. `main` is at `cc4c34c`; this file is one commit later, on the branch only.
+**A bug, fixed in the code but not on the live site.** Pressing Space again and again after a round saved "AAA" on the
+leaderboard. The first fix (`63e33a2`) only covered presses in the first half second. Measured in a browser before the new
+fix: a press every 120, 160 or 250 ms saved "AAA" each time. Now an early press starts the half second again
+(`src/client/flow.ts`, `early-confirm`). The live site is still version `984bff0c` and still has the bug. To deploy, after
+the owner agrees: `npm run build:hosted`, then `npx wrangler deploy`; then compare the live files with the build and add
+an entry to `docs/PLAYTEST.md`.
+
+**Text that said too much**, found by an independent check against the code, Git and the logs. Corrected in the repository,
+and the judge guide PDF was rebuilt. To copy from `docs/DEVPOST.md` to the page:
+
+| Field | What changed |
+|---|---|
+| Story, picture caption | The rounds were shortened to 45 seconds |
+| Story, "Accomplishments" | No claim that the scan was tried on café Wi-Fi: there the link was opened from a message |
+| Story, "Honest limits", and Methodology | No play by a person is recorded on the current version |
+| Technology requirement | Browser tests were part of the reviews from prompt 4 on, not from prompt 1 |
+| "Upload a File" | The rebuilt `Spotter-judge-guide.pdf` |
+
+The contribution text says the owner chose "the idea and the rules". The design file records that the owner approved the
+design Claude Code wrote. Only the owner can say if the sentence is right; it was left alone.
+
+## State after the first session, updated
+
+- Branch `plan-5-submit`; `main` is fast-forwarded to it.
 - `0e1538d`: README with diagrams, four guides, Devpost text, pictures, judge guide PDF. `cc4c34c`: a list in the story where Devpost cannot draw a table, PDF rebuilt.
-- No game code changed since `cf68f3e`. Nothing was deployed. The video is unchanged.
+- Game code changed once since `cf68f3e`: the fix above. Nothing was deployed. The video is unchanged.
 
 ## Devpost (submission `1346703-spotter`, <https://devpost.com/software/spotter-9ae5xi>)
 
@@ -40,6 +64,7 @@ Not saved or not verified: nothing known.
 ## Tests, as run on 2026-12-25
 
 - `npm test` 206/206, `npm run build` passed, browser tests 24/24 (`lan`) and 28/28 (`hosted`), the two projects run separately. They ran on the files of `0e1538d` or just before it. `cc4c34c` and this file change documents only, and the tests were not run again for them.
+- Second session, on the files with the fix: `npm test` 206/206, `npm run build` passed, `npm run e2e` 52/52. The run before the fix had 1 failure in 52, `leaderboard.spec.ts:49`, which is how the bug was found.
 - An earlier `hosted` run had 2 timeouts (`leaderboard.spec.ts:30`, `round.spec.ts:12`) with the CPU at 100%. The rerun passed.
 - Live site: a solo round started with B. Links checked: all opened.
 

@@ -59,7 +59,7 @@ A phone that joins mid-round gets the seed and builds the same arena, so nothing
 | Relay address | `ws://<laptop>:8787` | `/ws` on the same host |
 | A room is | An entry in the relay's memory | A Durable Object named after the code |
 | Silent phones | Checked every 5 s | Checked every 5 s while a round is on, and when a second phone wants the place |
-| Phones need | The same network | Any network |
+| Phones need | The same network | Any network, once deployed. `npm run hosted` is for this computer only |
 
 Both hosts run the same `server/relayCore.ts`. The hosts differ only in how they hold sockets. A quiet hosted lobby sets no timer, so Cloudflare can put its Durable Object to sleep. Whether it really does has not been measured.
 

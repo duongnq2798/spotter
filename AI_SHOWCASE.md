@@ -36,14 +36,15 @@ then ran in a fixed loop, once per plan:
 3. **Prompt.** For Air's tasks Claude Code wrote one prompt: which tasks, which files not to touch, "write the
    failing test first and watch it fail", the commit rules, and what the summary must say. The owner pasted it
    into Air and said when it was done.
-4. **Review outside the IDE.** Claude Code read every Air commit, ran `npm test`, `npm run build` and
-   `npm run e2e`, and wrote down the result with the numbers it saw, and what it could not check (a real gamepad,
+4. **Review outside the IDE.** Claude Code read every Air commit, ran `npm test` and `npm run build`
+   (and `npm run e2e` from Plan 2 on), and wrote down the result with the numbers it saw, and what it could not check (a real gamepad,
    how the sounds sound to a person).
 5. **Final review and one fix pass.** A fresh reviewer read the whole branch. Claude Code graded each finding by
-   what a player would get if it shipped, fixed the Critical and Important ones with a test it watched fail first,
-   and wrote the rest down as deferred.
-6. **Deploy and play.** On the owner's word, Claude Code deployed to Cloudflare and checked that the live files
-   matched the build byte for byte. The owner then played, and only what they reported went into the playtest log.
+   what a player would get if it shipped, fixed the Critical and Important ones, the faults in the game's code with
+   a test it watched fail first, and wrote the rest down as deferred.
+6. **Deploy and play.** On the owner's word, Claude Code deployed to Cloudflare (from Plan 2 on) and checked the live
+   site. The owner played the builds of Plans 1 to 3, and only what they reported went into the playtest log. No play
+   by a person is recorded on the Plan 4 build.
 
 ## What the agent in Air built
 
@@ -66,7 +67,8 @@ Found by Claude Code's review of Air's work:
 - **Wrong IDE in two commit messages.** The first prompt said Rider; the agent ran in PyCharm. With the owner's
   approval the two messages were reworded; the code was not changed.
 
-Found by the fresh reviewer at the end of a plan, each fixed with a test that failed first:
+Found by the fresh reviewer at the end of a plan, and fixed. Faults in the game's code got a test that failed first;
+the missing test was added, and the README was corrected:
 - **Plan 1:** the relay did not notice a phone that locked or lost Wi-Fi (it now does within 10 s), and no test
   re-opened the Spotter mid-round.
 - **Plan 2:** idle hosted rooms were kept awake by an alarm; reconnects had no backoff; a Runner whose link blipped
@@ -77,6 +79,12 @@ Found by the fresh reviewer at the end of a plan, each fixed with a test that fa
 - **Plan 4:** with both leaderboard lists full, the lobby pushed the top of the QR code off a 16:9 screen (measured
   at −40 px at 1920×1080); mashing Space past the replay saved "AAA" onto the public board; and the README claimed a
   gamepad press turns sound on, which nobody had checked.
+
+Found by running the browser tests again on 2026-12-25:
+- **The fix for "AAA" was too weak, and so was its test.** The first fix ignored Space for half a second after the
+  initials appeared. The test pressed Space four times at once, which that covers. A player who kept pressing at a
+  normal pace, eight times a second or four, still saved "AAA". On a busy machine the test failed once, and that showed
+  it. An early press now starts the half second again, and the test presses for two seconds.
 
 Found by the owner playing:
 - On café Wi-Fi the phone could not reach the laptop: Windows had the network set to Public. The README now has
@@ -97,6 +105,7 @@ Found by the owner playing:
   fail if the Runner does as well without listening to the Spotter.
 - `npm run e2e`: 52 browser tests (Playwright), against the local relay and the Cloudflare build: pairing, pings,
   reconnects, solo, replay, attract mode, the leaderboard, the lobby layout at three screen sizes, the gamepad.
-- After each deploy, the live site's files were compared with the build byte for byte.
+- The first two deploys were checked by two headless pages pairing and pinging on the live site, the next two by
+  comparing the live files with the build byte for byte.
 - Not verified by any test: how the game feels to two people who are not its author, a real gamepad, and how the
   sounds and the voice sound.
