@@ -1,7 +1,6 @@
 # Handoff: Spotter submission polish (2026-12-25)
 
-The repository is finished. **The fix below is live. The corrected text still has to be copied to the Devpost page;
-the owner agreed to it on 2026-12-25.**
+The repository, the live site and the Devpost page are finished and agree with each other.
 
 ## Second session, 2026-12-25
 
@@ -12,7 +11,7 @@ fix: a press every 120, 160 or 250 ms saved "AAA" each time. Now an early press 
 `8084bcf`, and checked on the live site (`docs/PLAYTEST.md`, section 10).
 
 **Text that said too much**, found by an independent check against the code, Git and the logs. Corrected in the repository,
-and the judge guide PDF was rebuilt. To copy from `docs/DEVPOST.md` to the page:
+and the judge guide PDF was rebuilt. Copied to the Devpost page on 2026-12-25 with the owner's approval, and read back:
 
 | Field | What changed |
 |---|---|
