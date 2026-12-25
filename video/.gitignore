@@ -3,3 +3,5 @@ public/captures/
 public/audio/
 public/bots.js
 out/
+# Playtest footage of real people. Never commit it: this repository is public.
+public/human/
