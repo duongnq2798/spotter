@@ -45,8 +45,8 @@ and the judge guide PDF was rebuilt. Copied to the Devpost page on 2026-12-25 wi
 | Technology requirement | Browser tests were part of the reviews from prompt 4 on, not from prompt 1 |
 | "Upload a File" | The rebuilt `Spotter-judge-guide.pdf` |
 
-The contribution text says the owner chose "the idea and the rules". The design file records that the owner approved the
-design Claude Code wrote. Only the owner can say if the sentence is right; it was left alone.
+The contribution text said the owner chose "the idea and the rules". The design file records that the owner approved the
+design Claude Code wrote. On 2026-12-25 the owner had it changed to "approved the design", on the page and in `docs/DEVPOST.md`.
 
 ## State after the first session, updated
 
@@ -64,7 +64,7 @@ Saved, then read back on the page. Status SUBMITTED, 5/5 steps.
 | Story | Saved, 9,083 characters, "Start here" links on top, no broken image on the public page |
 | Gallery | 8 pictures with captions. The 4 old ones were deleted on 2026-12-25 at the owner's request, and the public page was read back: 8 pictures and the video; the originals are in `video/out/gallery/` (git-ignored, on the owner's computer) |
 | Additional info | Saved: existed-before, testing, technology, methodology, AI tools, `Spotter-judge-guide.pdf` |
-| "Describe your contribution" (public) | Saved; written in the owner's voice, the owner has not confirmed the wording yet |
+| "Describe your contribution" (public) | Saved; the owner had "the idea and the rules" changed to "approved the design" on 2026-12-25, read back |
 | Name, tagline, tags, links, video, category, eligibility, other choices | Left as they were |
 
 Not saved or not verified: nothing known.
@@ -80,8 +80,7 @@ Not saved or not verified: nothing known.
 ## What is left
 
 1. The playtest, then `docs/AFTER_PLAYTEST.md`.
-2. If the owner wants the contribution text changed, edit it on the public page and in `docs/DEVPOST.md`.
-3. Entries can be edited until 2027-01-13 02:00 GMT+7.
+2. Entries can be edited until 2027-01-13 02:00 GMT+7.
 
 ## Tests, as run on 2026-12-25
 

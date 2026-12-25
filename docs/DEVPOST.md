@@ -151,7 +151,7 @@ Each prompt asked for a failing test first. The mistakes this process caught, in
 ## Contribution
 
 ```text contribution
-Solo entry. I chose the category, the idea and the rules, decided the scope of each plan, and ran the six Claude Agent sessions in JetBrains Air inside PyCharm. I played the game on my own phone over café Wi-Fi and mobile data, and what I reported led to fixes. I approved every deploy and the demo video. AI tools wrote the code; how that was split and checked is in AI_SHOWCASE.md in the repository.
+Solo entry. I chose the category, approved the design, decided the scope of each plan, and ran the six Claude Agent sessions in JetBrains Air inside PyCharm. I played the game on my own phone over café Wi-Fi and mobile data, and what I reported led to fixes. I approved every deploy and the demo video. AI tools wrote the code; how that was split and checked is in AI_SHOWCASE.md in the repository.
 ```
 
 ## Additional info
