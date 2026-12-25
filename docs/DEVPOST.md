@@ -1,6 +1,6 @@
 # Devpost entry
 
-What is on Spotter's Devpost entry, field by field: <https://devpost.com/software/spotter-9ae5xi>. Change the text here and on Devpost together.
+What is on Spotter's Devpost entry, field by field: <https://devpost.com/software/spotter-9ae5xi>. Change the text here and on Devpost together. Devpost does not draw Markdown tables, so the story uses lists.
 
 Submitted on 2026-12-15 on the owner's word. It can be edited until the deadline.
 
@@ -28,6 +28,8 @@ Submitted on 2026-12-15 on the owner's word. It can be edited until the deadline
 | [6](submission/devpost/gallery/6-user-flow.png) | From the lobby to the leaderboard and back, with nothing to reset between pairs. |
 | [7](submission/devpost/gallery/7-architecture.png) | The big screen runs the game. The relay only passes messages. |
 | [8](submission/devpost/gallery/8-data-flow.png) | One tap on its way to the big screen, and the picture on its way back. |
+
+The four pictures from the first version of the entry (split view, solo, danger ping, initials) are still there, after these eight.
 
 ## Story
 
@@ -96,16 +98,16 @@ This says the rules work. It does not say the game is fun: that needs people.
 
 ## JetBrains tools and what each did
 
-- **JetBrains Air, running Claude Agent inside PyCharm,** built a large part of the game: 13 commits from 6 prompts.
+**JetBrains Air, running Claude Agent inside PyCharm,** built a large part of the game: 13 commits from 6 prompts.
 
-  | Prompt | What it built |
-  |---|---|
-  | 1 | Movement against walls, line of sight, the three arenas |
-  | 2 | The simulation: sentries, cores, lives, timer, pings |
-  | 3 | The big screen page and the phone page |
-  | 4 | The relay address and status, the QR code, phone polish |
-  | 5 | The bot's spoken callouts and the replay |
-  | 6 | Sound effects and the gamepad |
+1. Movement against walls, line of sight, the three arenas
+2. The simulation: sentries, cores, lives, timer, pings
+3. The big screen page and the phone page
+4. The relay address and status, the QR code, phone polish
+5. The bot's spoken callouts and the replay
+6. Sound effects and the gamepad
+
+The rest of the work:
 
 - **PyCharm** holds the project and four shared run configurations: dev, test, e2e and build.
 - **Claude Code** wrote the design and plans, built the rest (relay, round flow, bots, solo and demo modes, leaderboard) and reviewed every Air commit outside the IDE, running the tests again.
